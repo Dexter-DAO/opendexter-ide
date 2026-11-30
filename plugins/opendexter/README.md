@@ -1,6 +1,6 @@
 # OpenDexter for ChatGPT and Codex
 
-OpenDexter gives ChatGPT and Codex a governed Dexter Wallet through the hosted
+OpenDexter gives ChatGPT and Codex a governed Dexter Account through the hosted
 MCP at `https://open.dexter.cash/mcp`. This is one combined plugin: the current
 owner app binding, the remote MCP dependency, and the hosted workflow skills
 ship together.
@@ -8,7 +8,7 @@ ship together.
 Version `0.6.8` connects to the hosted service and retains a historical contract
 reference. Native MCP OAuth completes before tool discovery. The authenticated
 server registers fifteen tools: fourteen model-callable
-tools for Indexter discovery, native MCP discovery, x402 access and purchases, Dexter Wallet reads,
+tools for Indexter discovery, native MCP discovery, x402 access and purchases, Dexter Account reads,
 work reporting and governed asset actions, plus app-only `indexter_discover` for UI
 continuations. `indexter_search` routes one contextual request to an overview,
 provider browsing, or task results. No compatibility, card, passkey-status,
@@ -55,11 +55,12 @@ conversation.
 ## Contract
 
 - Native MCP OAuth binds the current ChatGPT or Codex session to the user's
-  Dexter Wallet. Before OAuth, initialization and tool discovery receive HTTP
+  Dexter Account through an agent connection the owner approves with their
+  passkey. Before OAuth, initialization and tool discovery receive HTTP
   401 until the host completes its native Connect flow;
   `authentication_required` on an established connection means OAuth must be
   resumed.
-- `dexter_wallet_portfolio` accepts no caller-selected identity.
+- `dexter_account_portfolio` accepts no caller-selected identity.
 - Use `dexter_report_work` when work starts, changes, waits or finishes. The
   server records statement freshness. Keep the acknowledged revision for the
   next update; recover an uncertain response with the same `operationId` and
@@ -88,8 +89,10 @@ conversation.
   Send remains visible for compatibility
   and history, but the current runtime refuses it before creating an executable
   intent. Enrollment, extension, and owner escalation remain outside model
-  calls.
-- Existing task authorization and active permissions carry through preparation.
+  calls; their approval links open on `https://dexter.cash/account/agents/`,
+  where the owner approves with their passkey.
+- Existing task authorization and the connection's approved permission carry
+  through preparation.
   Ask only for missing information or a consequential decision the user has not made.
 - Trade results include verified actual receipt amounts where available. Keep
   estimates distinct and use each mint's decimals and observation-time scaling.
@@ -104,6 +107,8 @@ The historical raw machine contract is
 `skills/opendexter/references/hosted-contract.json`.
 It remains pinned to source `f79fdd0512eb9f0b798a22f0634aa7e50f5ab728` and its
 fourteen-tool roster. It is reference evidence, not an installed tool filter.
+It still carries the Vault-era `vault` scope and `dexter_wallet*` tool names
+until the next reference update.
 A future reference update must use the exact accepted release identity and
 descriptor digest reported by `https://open.dexter.cash/health` with:
 
@@ -130,8 +135,8 @@ seven-tool proxy contract. CLI `1.24.1` does not expose `dexter_report_work`.
 - authorization server: `https://mcp.dexter.cash/mcp`
 - access-token issuer: `https://dexter.cash`
 
-Connector authentication, wallet binding, passkey enrollment, funding, and
-transaction readiness are separate states.
+Connector authentication, Account binding, the owner's passkey approval of the
+agent connection, funding, and transaction readiness are separate states.
 
 ## Brand asset provenance
 

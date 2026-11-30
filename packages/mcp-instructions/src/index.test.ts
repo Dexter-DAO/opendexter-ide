@@ -35,9 +35,9 @@ describe('legacy six-tool HOSTED_CAPS compatibility rendering', () => {
   it('routes walletless users to dexter_passkey, not env vars', () => {
     expect(legacyHosted).not.toContain('DEXTER_PRIVATE_KEY');
   });
-  it('uses native OAuth wording and separates account authorization from wallet readiness', () => {
+  it('uses native OAuth wording and separates account authorization from connection approval', () => {
     expect(legacyHosted).toContain("native OpenDexter Connect action");
-    expect(legacyHosted).toContain("does not by itself prove that a ready passkey wallet is bound");
+    expect(legacyHosted).toContain("does not by itself prove that the owner has approved this agent connection");
     expect(legacyHosted).not.toMatch(/\b(?:setup|enroll) link\b|\brelay(?:ing|ed|s)?\b/i);
   });
   it('contains no hardcoded cap dollar amounts', () => {
@@ -101,7 +101,7 @@ describe('local rendering (LOCAL_CAPS)', () => {
     expect(local).not.toContain('dexter_passkey');
     expect(local).toContain('dexter_portfolio');
     expect(local.toLowerCase()).toContain('keep portfolio value separate from spendable cash');
-    expect(local).toContain('separate Dexter Wallet account linked by `opendexter connect`');
+    expect(local).toContain('separate Dexter Account linked by `opendexter connect`');
     expect(local).toContain('x402_fetch continue to use the local file-backed or environment-configured signer');
     expect(local).not.toContain('bound to the authenticated MCP session');
   });

@@ -61,7 +61,13 @@ const HOSTED_TOOLS = Object.freeze([
   "dexter_wallet_history",
 ]);
 
-const GUIDE_MODEL_TOOLS = HOSTED_TOOLS;
+// HOSTED_TOOLS is the roster frozen in references/hosted-contract.json, which
+// still carries the Vault-era names until it is regenerated at release. The
+// skills already guide the Dexter Account names that ship with the
+// `account.payments` scope change.
+const GUIDE_MODEL_TOOLS = Object.freeze(
+  HOSTED_TOOLS.map((name) => name.replace(/^dexter_wallet(?=$|_)/, "dexter_account")),
+);
 
 const ANONYMOUS_TOOLS = Object.freeze([]);
 
@@ -885,7 +891,7 @@ test("ChatGPT and Codex share one skill-bearing app and MCP package", async () =
       opendexter: {
         type: "http",
         url: "https://open.dexter.cash/mcp",
-        scopes: ["vault"],
+        scopes: ["account.payments"],
         oauth_resource: "https://open.dexter.cash/mcp",
       },
     },
@@ -1184,7 +1190,7 @@ test("one canonical hosted skill generates ChatGPT, Codex, and Claude guidance",
   );
   assert.equal(codex, claude);
   assert.match(codex, /shared by ChatGPT, Codex, and\s+Claude Code/i);
-  assert.match(codex, /Do I have a Dexter Wallet\?/i);
+  assert.match(codex, /Do I have a Dexter Account\?/i);
   assert.match(codex, /local seven-tool npm\/stdio edition/i);
   assert.notEqual(codex, local);
   assert.match(local, /local CLI\/MCP edition/i);

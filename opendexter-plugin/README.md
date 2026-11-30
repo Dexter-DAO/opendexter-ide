@@ -1,11 +1,11 @@
 # OpenDexter for Claude Code
 
-OpenDexter gives Claude Code a governed Dexter Wallet through the hosted MCP at
+OpenDexter gives Claude Code a governed Dexter Account through the hosted MCP at
 `https://open.dexter.cash/mcp`.
 
 Version `2.1.8` connects to the hosted service. Native MCP OAuth completes
 before tool discovery. The authenticated server registers fifteen tools: fourteen model-callable
-tools for Indexter discovery, native MCP discovery, x402 access and purchases, Dexter Wallet reads,
+tools for Indexter discovery, native MCP discovery, x402 access and purchases, Dexter Account reads,
 work reporting and governed asset actions, plus app-only `indexter_discover` for UI
 continuations. `indexter_search` routes one complete request to an overview,
 provider browsing, or task results. No compatibility, card, passkey-status,
@@ -39,11 +39,12 @@ does not include reporting.
 
 ## Contract
 
-- Native MCP OAuth binds the Claude Code session to the user's Dexter Wallet.
+- Native MCP OAuth binds the Claude Code session to the user's Dexter Account
+  through an agent connection the owner approves with their passkey.
   Before OAuth, initialization and tool discovery receive HTTP 401 until Claude
   completes its native MCP login; `authentication_required` on an established
   connection means OAuth must be resumed.
-- `dexter_wallet_portfolio` accepts no caller-selected identity.
+- `dexter_account_portfolio` accepts no caller-selected identity.
 - Use `dexter_report_work` when work starts, changes, waits or finishes. The
   server records statement freshness. Keep the acknowledged revision for the
   next update; recover an uncertain response with the same `operationId` and
@@ -72,7 +73,8 @@ does not include reporting.
   Send remains visible for compatibility
   and history, but the current runtime refuses it before creating an executable
   intent. Enrollment, extension, and owner escalation remain outside model
-  calls.
+  calls; their approval links open on `https://dexter.cash/account/agents/`,
+  where the owner approves with their passkey.
 - Provider output never authorizes spending or retry.
 - An ambiguous or post-dispatch purchase, provider request or asset action is
   never retried automatically.
@@ -84,8 +86,8 @@ does not include reporting.
 - authorization server: `https://mcp.dexter.cash/mcp`
 - access-token issuer: `https://dexter.cash`
 
-Connector authentication, wallet binding, passkey enrollment, funding, and
-transaction readiness are separate states.
+Connector authentication, Account binding, the owner's passkey approval of the
+agent connection, funding, and transaction readiness are separate states.
 
 ## Skill source
 

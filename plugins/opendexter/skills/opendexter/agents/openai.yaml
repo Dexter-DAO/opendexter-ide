@@ -1,14 +1,14 @@
 interface:
   display_name: "OpenDexter"
-  short_description: "Route hosted x402 and governed wallet actions safely"
+  short_description: "Route hosted x402 and governed Account actions safely"
   brand_color: "#E67C3E"
-  default_prompt: "Use $opendexter to check whether I have a Dexter Wallet and show what it can do safely."
+  default_prompt: "Use $opendexter to check whether I have a Dexter Account and show what it can do safely."
 
 dependencies:
   tools:
     - type: "mcp"
       value: "opendexter"
-      description: "Read the connected Dexter Wallet and use hosted x402 and governed-action tools"
+      description: "Read the connected Dexter Account and use hosted x402 and governed-action tools"
       transport: "streamable_http"
       url: "https://open.dexter.cash/mcp"
 

@@ -1,19 +1,20 @@
 ---
 name: opendexter
-description: "Use for discovery, things to do, services/providers/Actors, Dexter Wallet, payments, assets and work reports."
+description: "Use for discovery, things to do, services/providers/Actors, Dexter Account, payments, assets and work reports."
 ---
 
 # OpenDexter
 
 OpenDexter is Dexter's hosted financial-action layer at
 `https://open.dexter.cash/mcp`. Native MCP OAuth binds the current client
-session to the user's Dexter Wallet. The model receives no private key or
+session to the user's Dexter Account through an agent connection that the
+owner approves with their passkey. The model receives no private key or
 passkey.
 
 This is the canonical hosted OpenDexter workflow shared by ChatGPT, Codex, and
 Claude Code. Keep every live capability and complete user journey available
 here in this guide as the product grows. Feature sections below are parts of
-that one guide, not separate Buy, Sell, Send, credit, wallet, or recovery
+that one guide, not separate Buy, Sell, Send, credit, account, or recovery
 micro-skills.
 
 Use the current client's native Connect or MCP login action described in
@@ -21,12 +22,12 @@ Use the current client's native Connect or MCP login action described in
 advertise a capability that the hosted tool roster does not ship. The
 local seven-tool npm/stdio edition is intentionally a separate workflow.
 OAuth must complete before MCP initialization and tool discovery. Every hosted
-tool uses the same `vault` OAuth scope.
+tool uses the same `account.payments` OAuth scope.
 
 ## Finish the user's task
 
-Use the current request, earlier instructions, relevant preferences and active
-wallet permissions together. Proceed when they cover the action and cost. Ask
+Use the current request, earlier instructions, relevant preferences and the
+agent connection's permission together. Proceed when they cover the action and cost. Ask
 only for missing information, a material choice or missing permission. A tool
 boundary, HTTP method or input field alone is not a reason to ask again.
 Runtime spending and permission checks still apply.
@@ -40,15 +41,15 @@ the customer reply. Preserve small nonzero charges and partial data.
 
 ## Recognize ordinary requests
 
-- "Do I have a Dexter Wallet?", "what is my balance?", or "where can I add
-  funds?": call `dexter_wallet` first.
-- "What is in my wallet?", "what can I do with my assets?", or "what can I
-  send, buy, or sell?": call `dexter_wallet` first, then
-  `dexter_wallet_portfolio`. Compose cash/readiness and asset
+- "Do I have a Dexter Account?", "what is my balance?", or "where can I add
+  funds?": call `dexter_account` first.
+- "What is in my account?", "what can I do with my assets?", or "what can I
+  send, buy, or sell?": call `dexter_account` first, then
+  `dexter_account_portfolio`. Compose cash/readiness and asset
   inventory without treating either as execution authority.
 - "What can Indexter do?", "show me Apify offerings", or "find an API for this
   job": call `indexter_search` once with the task resolved from conversation context. Discovery never
-  pays and does not require a separate wallet call.
+  pays and does not require a separate Account call.
 - "What will this API cost?" or a known paid URL: call `x402_check`; checking
   is not permission to pay. A check may affect the provider; use current task
   authority for its consequence and ask only if that authority is missing.
@@ -66,21 +67,21 @@ the customer reply. Preserve small nonzero charges and partial data.
 | Call one approved, API-custodied intent | `x402_fetch` | OAuth |
 | Inspect one purchase intent without redispatch | `x402_status` | OAuth |
 | Use wallet-proof or Sign-In-With-X access | `x402_access` | OAuth |
-| Read wallet readiness, cash, deposit address, and activity | `dexter_wallet` | OAuth |
-| Read governed assets and currently allowed actions | `dexter_wallet_portfolio` | OAuth |
-| Report your current work to the wallet owner | `dexter_report_work` | OAuth |
+| Read Account readiness, cash, deposit address, and activity | `dexter_account` | OAuth |
+| Read governed assets and currently allowed actions | `dexter_account_portfolio` | OAuth |
+| Report your current work to the Account owner | `dexter_report_work` | OAuth |
 | Prepare governed Buy or Sell; safely assess Send availability | `dexter_prepare_asset_action` | OAuth |
 | Execute one successfully prepared covered intent | `dexter_execute_asset_action` | OAuth |
 | Read durable governed intent status | `dexter_asset_action_status` | OAuth |
 | Request same-intent reconciliation | `dexter_reconcile_asset_action` | OAuth |
-| Read governed Send, Buy, and Sell history | `dexter_wallet_history` | OAuth |
+| Read governed Send, Buy, and Sell history | `dexter_account_history` | OAuth |
 
 After OAuth, OpenDexter registers fifteen tools. The fourteen tools above are
 model-callable. `indexter_discover` is app-only: native UI uses it for bounded
 discovery continuations, while the model always starts with `indexter_search`.
 Before OAuth, an
 initialize or tool-discovery request receives an HTTP 401 challenge for the
-`vault` scope; let the host show its native OpenDexter Connect action. By
+`account.payments` scope; let the host show its native OpenDexter Connect action. By
 contrast, `authentication_required` means an established connection needs
 OAuth resumed.
 
@@ -244,20 +245,20 @@ pending payment observation means continue `x402_status` on the same intent,
 without repeating the purchase. If task authority or an input is missing,
 request that specific decision before its dependent action.
 
-## Wallet and portfolio
+## Account and portfolio
 
-Use `dexter_wallet` for the current session-bound Dexter Wallet. If an
+Use `dexter_account` for the current session-bound Dexter Account. If an
 established connection later reports `authentication_required`, use the
 current client's native Connect or MCP login action from
 `references/authentication.md`, then retry the same tool once. Connector
-authentication, wallet binding, enrollment, funding, and execution readiness
-are distinct states.
+authentication, Account binding, the owner's approval of this agent
+connection, funding, and execution readiness are distinct states.
 
-Only a returned `receiveAddress` is a deposit address. `vaultPda` is not a
-deposit fallback; neither is any Swig state or configuration address.
+Only a returned `receiveAddress` is a deposit address. Never offer any other
+address from a response as a deposit fallback.
 
-Use `dexter_wallet_portfolio` for exact asset inventory and current action
-availability. It accepts no wallet, handle, actor, agent, grant, role, or
+Use `dexter_account_portfolio` for exact asset inventory and current action
+availability. It accepts no account, wallet, handle, actor, agent, grant, role, or
 authority selector. Preserve exact quantity and value strings in evidence;
 show readable amounts using each mint's decimals and observation-time scaling.
 A missing historical multiplier leaves raw debit known and must not hide
@@ -268,7 +269,7 @@ An `availableActions` field is context, not execution authority. Use only the
 exact governed tools below for Send, Buy, or Sell; do not invent other
 financial actions from display data.
 
-Retry temporary wallet reads within a bounded interval using returned timing.
+Retry temporary Account reads within a bounded interval using returned timing.
 If the read remains unavailable, explain the missing data and continue what
 the task still permits. The user need not restart an ordinary read.
 
@@ -276,7 +277,7 @@ Use `appliedConstraints` and `appliedOrdering` to explain the applied filters an
 
 ## Governed asset actions
 
-1. For Send and non-stock Buy or Sell, use `dexter_wallet_portfolio` to select
+1. For Send and non-stock Buy or Sell, use `dexter_account_portfolio` to select
    an approved holding or `approvedActionTarget` whose requested action is
    available. Pass its non-null canonical `assetId`; never substitute a symbol
    or send a mint, token program, network, or decimals as authority. For a
@@ -331,7 +332,8 @@ Use `appliedConstraints` and `appliedOrdering` to explain the applied filters an
    `mandate_enrollment_required`, `mandate_extension_required`, or
    `delegated_authority_unavailable`, do not call Execute. Explain the exact
    enrollment, extension, escalation, or authority problem. The owner uses a
-   returned hosted approval URL. Preserve the original task and durable
+   returned hosted approval URL on `https://dexter.cash/account/agents/` and
+   approves with their passkey. Preserve the original task and durable
    request through that ceremony, then resume them. There is no public authorize tool and no approval
    or signing material belongs in a model call.
 7. Call `dexter_execute_asset_action` only with a new stable `operationId` and
@@ -346,8 +348,8 @@ Use `appliedConstraints` and `appliedOrdering` to explain the applied filters an
    a valid no-op; inspect `statusAfter`. Reconciliation can dispatch an
    already-signed attempt, so a request only to read status does not authorize
    that consequence. Do not automatically retry reconciliation.
-10. Use `dexter_wallet_history` with only the server-issued opaque cursor to
-   list prior governed actions. Never construct a wallet or authority filter.
+10. Use `dexter_account_history` with only the server-issued opaque cursor to
+   list prior governed actions. Never construct an account or authority filter.
 
 ## Safety
 
@@ -360,10 +362,11 @@ Use `appliedConstraints` and `appliedOrdering` to explain the applied filters an
 - Never automatically retry an ambiguous or post-dispatch purchase, provider
   request or asset action.
 - Do not claim settlement without definitive evidence.
-- Prefer a returned hosted action URL for management handoffs. Wallet policy
-  is at https://dexter.cash/wallet and card controls at
+- Prefer a returned hosted action URL for management handoffs. The owner
+  manages and revokes agent connections on the Account's agents page at
+  https://dexter.cash/account/agents. Card controls are at
   https://dexter.cash/dextercard. Retain the original task through the handoff
   and state a missing management capability plainly.
 
 Read `references/routing-and-safety.md` for the exact route matrix and
-`references/authentication.md` for OAuth and wallet-state boundaries.
+`references/authentication.md` for OAuth and Account-state boundaries.

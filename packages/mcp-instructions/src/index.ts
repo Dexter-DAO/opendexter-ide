@@ -117,7 +117,7 @@ const ROUTE_SETTINGS = `"Set / lower / raise my spend limit" / "why was my payme
 const ROUTE_SETTINGS_CLI = `"Set / lower / raise my local spend limit"
   -> tell the user to run \`opendexter settings\`; there is no settings MCP tool.`;
 
-const ROUTE_PASSKEY = `"Set up / bind my wallet"
+const ROUTE_PASSKEY = `"Set up / connect my Dexter Account"
   -> dexter_passkey.`;
 
 const ROUTE_CARD = `Anything about a Dextercard (status, get a card, freeze it, link a wallet, sign in)
@@ -160,17 +160,17 @@ const WALLET_MULTICHAIN = `x402_wallet — Reads the local file-backed or enviro
 
 // New hosted-variant prose (the ONLY new sentences; no dollar amounts):
 const WALLET_SOLANA_ONLY =
-  'x402_wallet — Reads the Dexter Wallet bound to the authenticated MCP session and shows its Solana receive address and verified balance state. It accepts no caller-supplied wallet address or user handle. Funding: USDC on Solana only — the passkey vault settles on Solana. Never quote a deposit address on any other chain on this surface.';
+  'x402_wallet — Reads the Dexter Account bound to the authenticated MCP session and shows its Solana receive address and verified balance state. It accepts no caller-supplied account address or user handle. Funding: USDC on Solana only; the Dexter Account settles on Solana. Never quote a deposit address on any other chain on this surface.';
 
 const TOOL_PORTFOLIO_HOSTED =
-  'dexter_portfolio — Reads the exact governed asset inventory bound to the authenticated MCP session. It accepts no caller-supplied handle, wallet, vault, actor, agent, grant, role, or authority. Use its canonical mint, quantity, valuation, and availableActions fields; keep portfolio value separate from spendable cash and never infer a capability from display metadata.';
+  'dexter_portfolio — Reads the exact governed asset inventory bound to the authenticated MCP session. It accepts no caller-supplied handle, account, wallet, actor, agent, grant, role, or authority. Use its canonical mint, quantity, valuation, and availableActions fields; keep portfolio value separate from spendable cash and never infer a capability from display metadata.';
 
 const TOOL_PORTFOLIO_LOCAL =
-  'dexter_portfolio — Reads the governed asset inventory from the separate Dexter Wallet account linked by `opendexter connect`. It accepts no caller-supplied identity. This is a read-only hosted-account link: x402_wallet, x402_access, and x402_fetch continue to use the local file-backed or environment-configured signer. Never infer payment authority or local signer control from the portfolio response.';
+  'dexter_portfolio — Reads the governed asset inventory from the separate Dexter Account linked by `opendexter connect`. It accepts no caller-supplied identity. This is a read-only hosted-account link: x402_wallet, x402_access, and x402_fetch continue to use the local file-backed or environment-configured signer. Never infer payment authority or local signer control from the portfolio response.';
 
 const TOOL_SETTINGS = `x402_settings — Shows and sets the per-call USDC spend cap (maxAmountUsdc). The cap is live; changing it takes effect on the next call with no restart.`;
 
-const PASSKEY_TOOLS = `dexter_passkey — Compatibility wallet-status view for this surface. Protected wallet and payment tools use the host's native OpenDexter Connect action. Connector authentication, MCP-session wallet binding, and passkey-wallet readiness are separate states; do not claim one proves another.
+const PASSKEY_TOOLS = `dexter_passkey — Compatibility Account-status view for this surface. Protected Account and payment tools use the host's native OpenDexter Connect action. Connector authentication, MCP-session Account binding, and the owner's passkey approval of the agent connection are separate states; do not claim one proves another.
 
 dexter_passkey_probe — One-button WebAuthn capability test for environments where passkey support is uncertain. Use only when the user reports the enroll ceremony failing.`;
 
@@ -205,7 +205,7 @@ const FAIL_POLICY_LOCAL = `"Payment policy blocked this call ... Current maxAmou
 
 const HOSTED_POLICY_RECIPE =
   `A payment refused for exceeding a spend limit
-  Spend caps on this surface are enforced server-side by the wallet mandate (a per-call cap and a daily cap). Report the limit named in the error to the user. Caps cannot be raised in this conversation; the user manages their wallet at https://dexter.cash/wallet.`;
+  Spend limits on this surface are enforced server-side by the agent connection's permission (per-payment, period and total limits, and an expiry). Report the limit named in the error to the user. Limits cannot be raised in this conversation. A payment over a limit asks the Account owner to approve it; the owner manages agent connections at https://dexter.cash/account/agents.`;
 
 const FAIL_BALANCE = `"Insufficient balance for this call"
   The cap is fine; the wallet is short of USDC on that chain. Call x402_wallet, give the user the deposit address for the chain named in the error, and the amount needed.`;
@@ -215,7 +215,7 @@ const FAIL_WALLETLESS_LOCAL = `"Wallet does not expose private keys for auto-pay
 
 const HOSTED_WALLETLESS_RECIPE =
   `A protected tool reports authentication_required
-  Let the host show its native OpenDexter Connect action. After authorization succeeds, retry the same approved tool call once. OAuth account authorization does not by itself prove that a ready passkey wallet is bound. If the authenticated result reports wallet-not-ready, use x402_wallet to read that state and follow its activation guidance. Never invent or surface a personalized connector URL.`;
+  Let the host show its native OpenDexter Connect action. After authorization succeeds, retry the same approved tool call once. OAuth account authorization does not by itself prove that the owner has approved this agent connection with their passkey. If the authenticated result reports that the connection is not ready, use x402_wallet to read that state and follow its approval guidance. Never invent or surface a personalized connector URL.`;
 
 const FAIL_402 = `402 with no usable requirements, or an endpoint returns 402 to x402_access
   The endpoint is misconfigured or you used the wrong tool. Re-run x402_check and follow its authMode.`;
