@@ -13,13 +13,13 @@ never creates or enables a local payment wallet.
 1. Run the guided installer:
 
 ```bash
-npx @dexterai/opendexter@1.25.4 setup
+npx @dexterai/opendexter@1.25.5 setup
 ```
 
 To target one client:
 
 ```bash
-npx @dexterai/opendexter@1.25.4 install --client cursor
+npx @dexterai/opendexter@1.25.5 install --client cursor
 ```
 
 Supported client names are `cursor`, `claude-code`, `codex`, `vscode`,
@@ -29,8 +29,8 @@ exact block instead of editing it.
 2. Connect the proxy to the hosted governed runtime:
 
 ```bash
-npx @dexterai/opendexter@1.25.4 connect
-npx @dexterai/opendexter@1.25.4 connect status
+npx @dexterai/opendexter@1.25.5 connect
+npx @dexterai/opendexter@1.25.5 connect status
 ```
 
 The connection stores an OAuth bearer. It does not by itself prove an active
@@ -40,7 +40,7 @@ separate authority evidence, not a requested OAuth scope. Status must report the
 limits, remaining capacity, expiry, scopes, active role, and revocation evidence
 before payment authority is treated as active.
 
-3. Verify `tools/list`. `@dexterai/opendexter@1.25.4` exposes eight tools,
+3. Verify `tools/list`. `@dexterai/opendexter@1.25.5` exposes eight tools,
 even before connection:
 
 `x402_search`, `x402_check`, `x402_fetch`, `x402_status`, `x402_access`,

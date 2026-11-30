@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-30: OpenDexter 1.25.5, x402-mcp-tools 0.9.4
+
+- Pin `@dexterai/x402` 6.1.0 and `@dexterai/vault` 0.44.4 exactly in the CLI
+  and the shared tools package (were 6.0.6 and 0.44.1). Both moves are
+  additive: x402 6.1.0 only adds the `@dexterai/x402/seller` subpath; vault
+  0.44.2-0.44.4 fix a browser-only verifier, add an optional spend-grant
+  `seller` field and evidence helpers, and change a document license.
+- `@dexterai/x402-mcp-tools` 0.9.4 and `@dexterai/opendexter` 1.25.5 carry
+  those pins. Tool and CLI source is unchanged; examples use 1.25.5 and the SDK
+  guides install x402 6.1.0 with vault 0.44.4.
+
 ## 2026-11-30: OpenDexter 1.25.4, mcp-instructions 2.4.2
 
 - Release `@dexterai/mcp-instructions` 2.4.2 as the stable version of

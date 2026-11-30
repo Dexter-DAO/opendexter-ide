@@ -22,8 +22,8 @@ or execution capabilities.
 Use Node.js 22 or newer with these package versions:
 
 ```bash
-npm install @dexterai/x402-mcp-tools@0.9.3 \
-  @dexterai/x402@6.0.6 @dexterai/vault@0.44.1
+npm install @dexterai/x402-mcp-tools@0.9.4 \
+  @dexterai/x402@6.1.0 @dexterai/vault@0.44.4
 ```
 
 

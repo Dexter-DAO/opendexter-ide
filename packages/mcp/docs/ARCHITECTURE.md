@@ -1,7 +1,7 @@
 # OpenDexter local architecture
 
 `@dexterai/opendexter` runs a local CLI and stdio MCP proxy.
-`@dexterai/opendexter@1.25.4` exposes eight tools:
+`@dexterai/opendexter@1.25.5` exposes eight tools:
 
 - `x402_search`
 - `x402_check`

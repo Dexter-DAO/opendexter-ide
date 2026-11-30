@@ -18,7 +18,7 @@ keys out of prompts, logs, tool output, and source control.
 Use Node 22 or newer and install the exact Vault peer with the SDK:
 
 ```bash
-npm install @dexterai/x402@6.0.6 @dexterai/vault@0.44.1
+npm install @dexterai/x402@6.1.0 @dexterai/vault@0.44.4
 ```
 
 ## Canonical one-shot payment
