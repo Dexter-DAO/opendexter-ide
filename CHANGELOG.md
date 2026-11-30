@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-30: OpenDexter 1.25.4, mcp-instructions 2.4.2
+
+- Release `@dexterai/mcp-instructions` 2.4.2 as the stable version of
+  2.4.2-rc.1. The code is unchanged: the 2.4.2 build is byte-identical to the
+  published rc.1 apart from the version field.
+- Pin `@dexterai/opendexter` 1.25.4 to `@dexterai/mcp-instructions` 2.4.2, so
+  the published CLI no longer depends on a prerelease. Tool and CLI source is
+  unchanged; examples use 1.25.4.
+- `@dexterai/x402-discovery` 1.2.1 still points at `@dexterai/opendexter`
+  1.25.3, which remains published.
+
 ## 2026-10-29: OpenDexter 1.25.3, x402-mcp-tools 0.9.3, x402-discovery 1.2.1
 
 - Pin `@dexterai/vault` 0.44.1 and `@dexterai/x402` 6.0.6 exactly in the CLI
