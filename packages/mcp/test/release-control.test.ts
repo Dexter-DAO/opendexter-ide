@@ -775,7 +775,7 @@ describe("exact package provenance", () => {
       version: "1.25.5",
       instructions: "2.4.2",
       core: "1.5.2",
-      tools: "0.9.4",
+      tools: "0.9.5",
     };
     expect({
       version: candidate.version,
