@@ -3,7 +3,7 @@
 ## Authenticated tool roster
 
 OAuth is required before MCP initialization and tool discovery. After OAuth,
-the server registers eight tools. These seven are model-callable;
+the server registers nine tools. These eight are model-callable;
 `indexter_discover` is app-only for bounded UI continuations:
 
 | Tool | Consequence |
@@ -15,6 +15,11 @@ the server registers eight tools. These seven are model-callable;
 | `x402_status` | Reads the same purchase intent without redispatch |
 | `x402_access` | Sends a wallet-proof request; may mutate the provider |
 | `dexter_account` | Reads this agent's live permission: active state, per-payment limit, period and total remaining, payee, asset and expiry |
+| `dexter_find_assets` | Finds a stock or token, or resolves a company name, ticker or mint; never pays |
+
+`dexter_find_assets` is a find/resolve step. Keep different issuers and
+same-symbol tokens distinct. Follow `stocks.nextOffset` for more stock matches;
+token results cover the provider search batch.
 
 No compatibility alias, public authorize endpoint, card tool, passkey-status
 tool, marketplace-composition tool, or local settings tool belongs to this

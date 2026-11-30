@@ -41,6 +41,10 @@ the customer reply. Preserve small nonzero charges and partial data.
 
 - "Is my Dexter Account connected?", "what can my agent spend?", or "which
   seller can it pay?": call `dexter_account`.
+- Find a stock or token, or resolve a company name, ticker or mint: call
+  `dexter_find_assets`. Keep different issuers and same-symbol tokens
+  distinct. Follow `stocks.nextOffset` for more stock matches; token results
+  cover the provider search batch.
 - "What can Indexter do?", "show me Apify offerings", or "find an API for this
   job": call `indexter_search` once with the task resolved from conversation
   context. Discovery never pays and does not require a separate Account call.
@@ -62,8 +66,9 @@ the customer reply. Preserve small nonzero charges and partial data.
 | Inspect one purchase intent without redispatch | `x402_status` | OAuth |
 | Use wallet-proof or Sign-In-With-X access | `x402_access` | OAuth |
 | Read this agent's live permission on the Dexter Account | `dexter_account` | OAuth |
+| Find a stock or token, or resolve a company name, ticker or mint | `dexter_find_assets` | OAuth |
 
-After OAuth, OpenDexter registers eight tools. The seven tools above are
+After OAuth, OpenDexter registers nine tools. The eight tools above are
 model-callable. `indexter_discover` is app-only: native UI uses it for bounded
 discovery continuations, while the model always starts with `indexter_search`.
 Before OAuth, an initialize or tool-discovery request receives an HTTP 401

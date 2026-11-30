@@ -73,13 +73,13 @@ const GUIDE_MODEL_TOOLS = Object.freeze([
   "x402_status",
   "x402_access",
   "dexter_account",
+  "dexter_find_assets",
 ]);
 
 // Tools an Account session does not list. Guidance must not name them.
 const NOT_ON_ACCOUNT_ROSTER = Object.freeze([
   "dexter_account_portfolio",
   "dexter_account_history",
-  "dexter_find_assets",
   "dexter_prepare_asset_action",
   "dexter_execute_asset_action",
   "dexter_asset_action_status",
@@ -1232,7 +1232,7 @@ test("one canonical hosted skill generates ChatGPT, Codex, and Claude guidance",
   assert.match(stdout, /hosted skill parity ok \(5 files\)/);
 });
 
-test("both formats guide the OAuth-required eight-tool Account roster", async () => {
+test("both formats guide the OAuth-required nine-tool Account roster", async () => {
   for (const root of [codexRoot, claudeRoot]) {
     const umbrella = await readFile(
       resolve(root, "skills/opendexter/SKILL.md"),
@@ -1246,11 +1246,13 @@ test("both formats guide the OAuth-required eight-tool Account roster", async ()
     assert.deepEqual(namedTools(umbrella), [...GUIDE_MODEL_TOOLS, "indexter_discover"].sort());
     assert.deepEqual(namedTools(routing), [...GUIDE_MODEL_TOOLS, "indexter_discover"].sort());
     assert.match(umbrella, /OAuth must complete[\s\S]*Every hosted\s+tool/i);
-    assert.match(umbrella, /registers eight tools\. The seven tools above are\s+model-callable/);
-    assert.match(routing, /OAuth is required[\s\S]*registers eight tools/i);
-    assert.match(readme, /registers eight tools: seven model-callable/i);
+    assert.match(umbrella, /registers nine tools\. The eight tools above are\s+model-callable/);
+    assert.match(routing, /OAuth is required[\s\S]*registers nine tools/i);
+    assert.match(readme, /registers nine tools: eight model-callable/i);
     for (const text of [umbrella, routing, readme]) {
       assert.match(text, /`dexter_account`/);
+      assert.match(text, /`dexter_find_assets`/);
+      assert.match(text, /same-symbol tokens\s+distinct/);
       assert.match(text, /authorization_required/);
       assert.match(text, /permission_payee_mismatch/);
     }

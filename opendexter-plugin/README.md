@@ -4,10 +4,10 @@ OpenDexter gives Claude Code a governed Dexter Account through the hosted MCP at
 `https://open.dexter.cash/mcp`.
 
 Version `2.1.8` connects to the hosted service. Native MCP OAuth completes
-before tool discovery. The authenticated server registers eight tools: seven model-callable tools for Indexter
-discovery, native MCP discovery, x402 access and purchases, and the Dexter
-Account permission read, plus app-only `indexter_discover` for UI
-continuations. `indexter_search` routes one complete request to an overview,
+before tool discovery. The authenticated server registers nine tools: eight model-callable tools for Indexter
+discovery, native MCP discovery, x402 access and purchases, the Dexter
+Account permission read, and stock and token lookup, plus app-only
+`indexter_discover` for UI continuations. `indexter_search` routes one complete request to an overview,
 provider browsing, or task results. No compatibility, card, passkey-status,
 marketplace-composition, diagnostic, or public-authorize tool is registered.
 
@@ -41,6 +41,10 @@ client.
 - `dexter_account` reads the agent's live permission: whether it is active,
   the per-payment limit, what is left for the period and in total, the one
   payee it allows, the asset, and the expiry.
+- Find a stock or token, or resolve a company name, ticker or mint, with
+  `dexter_find_assets`. Keep different issuers and same-symbol tokens
+  distinct. Follow `stocks.nextOffset` for more stock matches; token results
+  cover the provider search batch.
 - Indexter supports hard primary-USDC price bounds, paid-only filtering, and
   relevance or within-tier price ordering. The server validates these controls;
   disclose degraded ranking when reported.

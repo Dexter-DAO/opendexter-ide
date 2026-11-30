@@ -86,10 +86,11 @@ CLI, recovery, and seller workflows.
 
 ### Hosted connector
 
-The hosted connector registers eight authenticated tools. Seven are
+The hosted connector registers nine authenticated tools. Eight are
 model-callable: `indexter_search`, `x402_mcp_tools`, `x402_check`, `x402_fetch`,
-`x402_status`, `x402_access`, and `dexter_account`, which reads the agent's live
-permission. `indexter_discover` is reserved for the widget. A payment that
+`x402_status`, `x402_access`, `dexter_account`, which reads the agent's live
+permission, and `dexter_find_assets`, which finds a stock or token or resolves
+a company name, ticker or mint. `indexter_discover` is reserved for the widget. A payment that
 needs the owner's approval returns `authorization_required` with a `consentUrl`
 on dexter.cash; a seller the permission does not cover returns
 `permission_payee_mismatch`.
