@@ -15,7 +15,7 @@ SDK into OpenDexter's governed account runtime.
 - `@dexterai/x402` client, server, React, and wallet-adapter patterns for an
   intentionally independent application executor.
 - `@dexterai/opendexter` as a local proxy to the hosted governed runtime with
-  an OAuth-bearer authority boundary. `@dexterai/opendexter@1.25.4` exposes
+  an OAuth-bearer authority boundary. `@dexterai/opendexter@1.25.5` exposes
   eight tools.
 - Marketplace discovery, seller onboarding, current terms, and payment safety.
 

@@ -23,8 +23,8 @@ x402-protocol:
   `/utils` exports.
 - `@dexterai/opendexter` is different: it is a local proxy to the hosted
   governed runtime and is configured with
-  `npx @dexterai/opendexter@1.25.4 setup` followed by `opendexter connect`.
-- `@dexterai/opendexter@1.25.4` exposes eight tools before connection:
+  `npx @dexterai/opendexter@1.25.5 setup` followed by `opendexter connect`.
+- `@dexterai/opendexter@1.25.5` exposes eight tools before connection:
   `x402_search`, `x402_check`, `x402_fetch`, `x402_status`, `x402_access`,
   `x402_wallet`, `dexter_portfolio`, and `dexter_report_work`.
 - `dexter_report_work` records meaningful work updates using the stored OAuth

@@ -17,7 +17,7 @@ account-bound operation.
 1. Install the SDK:
 
 ```bash
-npm install @dexterai/x402@6.0.6 @dexterai/vault@0.44.1
+npm install @dexterai/x402@6.1.0 @dexterai/vault@0.44.4
 ```
 
 2. Add the middleware to any Express route:

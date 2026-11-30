@@ -17,7 +17,7 @@ OpenDexter account-bound tool.
 1. Install the SDK:
 
 ```bash
-npm install @dexterai/x402@6.0.6 @dexterai/vault@0.44.1
+npm install @dexterai/x402@6.1.0 @dexterai/vault@0.44.4
 ```
 
 2. Create an application-owned payment helper. Add this file to your project:
