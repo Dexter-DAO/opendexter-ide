@@ -44,7 +44,7 @@ x402-coding:
   - `import { payAndFetch } from '@dexterai/x402/client'`
   - `import { x402Middleware } from '@dexterai/x402/server'`
   - `import { useX402Payment } from '@dexterai/x402/react'`
-- Install the tested V6 pair together: `@dexterai/x402@6.1.0` and
+- Install the tested V6 pair together: `@dexterai/x402@6.2.0` and
   `@dexterai/vault@0.44.4`, on Node 22 or newer.
 - Narrow the one-shot SDK's `PayResult` on `ok`, then `paid`. A
   `payment_unconfirmed` result may already have moved money and must not be

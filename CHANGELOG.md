@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-30: x402-mcp-tools 0.9.5
+
+- `@dexterai/x402-mcp-tools` 0.9.5 moves to `@dexterai/x402` 6.2.0 and
+  `@x402/core` / `@x402/extensions` 2.32.0 (exact pins, as before). 6.2.0 adds
+  the `@dexterai/x402/wire` entry and Solana devnet in it; `@x402` 2.32 accepts
+  Solana transaction versions 0 and 1.
+- The OpenDexter CLI source (`packages/mcp`) moves to the same versions and to
+  x402-mcp-tools 0.9.5; it publishes with its next release. Guides and skills
+  now install x402 6.2.0 with vault 0.44.4.
+
 ## 2026-11-30: OpenDexter 1.25.5, x402-mcp-tools 0.9.4
 
 - Pin `@dexterai/x402` 6.1.0 and `@dexterai/vault` 0.44.4 exactly in the CLI
