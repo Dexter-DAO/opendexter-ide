@@ -17,12 +17,12 @@ uses the local rendering here.
 The local stdio server exposes six tools and uses the file or environment
 signer; only its portfolio read uses the separately linked hosted account. The
 hosted server exposes five anonymous entry tools and twelve after OAuth, bound
-to the authenticated Dexter Wallet. A parity guard refuses to serve
+to the authenticated Dexter Account. A parity guard refuses to serve
 instructions that name an unregistered tool.
 
 The instructions string is written as a **prescriptive operating
 procedure**: explicit intent-to-tool routing, native hosted OAuth and
-wallet-readiness boundaries, exact prepared-purchase handling, mode-specific
+Account-readiness boundaries, exact prepared-purchase handling, mode-specific
 receipts, failure recipes, and post-dispatch retry safety. It is deliberately
 not a generic feature list.
 

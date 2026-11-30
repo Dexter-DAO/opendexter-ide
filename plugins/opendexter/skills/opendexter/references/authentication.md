@@ -1,16 +1,20 @@
-# Authentication and wallet state
+# Authentication and Account state
 
 Keep three states separate:
 
 1. **Connector OAuth**: whether this client may invoke protected OpenDexter
    tools.
 2. **MCP session binding**: whether the authenticated MCP session is durably
-   linked to a stored Dexter Wallet identity.
-3. **Wallet enrollment and readiness**: whether the user has completed their
-   passkey ceremony and the wallet can perform the requested operation.
+   linked to the user's Dexter Account through an agent connection.
+3. **Connection approval and permission**: whether the owner has approved
+   this agent connection with their passkey and its live permission covers the
+   payment. `dexter_account` reads that permission: whether it is active, the
+   per-payment limit, what is left for the period and in total, the one payee
+   it allows, the asset, and the expiry.
 
 Success in one state does not prove either of the others. In particular, OAuth
-success does not mean the wallet is enrolled, bound, funded, active, or ready.
+success does not mean the connection is approved, bound, or active, or that its
+permission covers a payment.
 
 ## OAuth identity
 
@@ -21,7 +25,7 @@ success does not mean the wallet is enrolled, bound, funded, active, or ready.
 - Authorization-server metadata:
   `https://mcp.dexter.cash/.well-known/oauth-authorization-server/mcp`
 - Access-token issuer: `https://dexter.cash`
-- Protected scope: `vault`
+- Protected scope: `account.payments`
 
 The authorization-server issuer and access-token issuer are deliberately
 different identities. Do not rewrite either one.
@@ -48,8 +52,11 @@ Use the client action already surfaced for the configured MCP:
 - Codex CLI: `codex mcp login opendexter`.
 - Claude Code: `/mcp` or `claude mcp login opendexter`.
 
-Use a returned hosted approval or enrollment URL only for its stated wallet
-action and retain the original task for continuation. Never relay a
+Use a returned hosted approval URL only for its stated Account action and
+retain the original task for continuation. Approval URLs open on
+`https://dexter.cash/account/agents/`: a new connection at
+`/account/agents/new?request_id=…` and an existing one at
+`/account/agents/aac_…`. Never relay a
 personalized MCP URL, bearer token or one-time credential, or substitute an
 approval URL for the configured connector.
 
@@ -58,6 +65,10 @@ an established connection, retry the same blocked tool once. If either still
 challenges, stop and report connector OAuth as the failed layer. Do not switch
 to enrollment or create a second connector.
 
-For a valid OAuth session whose wallet is not ready, use `dexter_wallet` and the
-hosted wallet UI. The user completes the passkey ceremony on Dexter's secure
-surface; the model never handles passkey material.
+For a valid OAuth session, use `dexter_account` to read the permission. When
+`x402_check` or `x402_fetch` returns `authorization_required`, pass on its plain
+message and the returned `consentUrl` on dexter.cash; the owner approves there
+and the model never handles passkey material. `permission_payee_mismatch`
+means the permission does not cover that seller; its message names the one
+seller the agent can pay. The owner manages and revokes agent connections on
+the Account's agents page at `https://dexter.cash/account/agents`.

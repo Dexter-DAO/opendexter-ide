@@ -108,6 +108,9 @@ const ROUTE_PAY = `"Pay for / buy / get data from <known x402 endpoint>"
 const ROUTE_WALLET = `"Check my balance" / "what's in my wallet" / "where do I deposit"
   -> x402_wallet.`;
 
+const ROUTE_PERMISSION_HOSTED = `"What can my agent spend" / "is my connection active" / "which seller can it pay"
+  -> x402_wallet.`;
+
 const ROUTE_PORTFOLIO = `"Show my assets" / "what tokens do I own" / "what is my portfolio worth"
   -> dexter_portfolio. Keep portfolio value separate from spendable cash.`;
 
@@ -117,7 +120,7 @@ const ROUTE_SETTINGS = `"Set / lower / raise my spend limit" / "why was my payme
 const ROUTE_SETTINGS_CLI = `"Set / lower / raise my local spend limit"
   -> tell the user to run \`opendexter settings\`; there is no settings MCP tool.`;
 
-const ROUTE_PASSKEY = `"Set up / bind my wallet"
+const ROUTE_PASSKEY = `"Set up / connect my Dexter Account"
   -> dexter_passkey.`;
 
 const ROUTE_CARD = `Anything about a Dextercard (status, get a card, freeze it, link a wallet, sign in)
@@ -126,13 +129,23 @@ const ROUTE_CARD = `Anything about a Dextercard (status, get a card, freeze it, 
 const ROUTE_CARD_TO_WALLET = `Anything about a Dextercard (get a card, see it, freeze it)
   -> the card lives in the wallet: call x402_wallet, or direct the user to https://dexter.cash/dextercard. There are no card tools on this surface.`;
 
+const ROUTE_CARD_HOSTED = `Anything about a Dextercard (get a card, see it, freeze it)
+  -> direct the user to https://dexter.cash/dextercard. There are no card tools on this surface.`;
+
 function routingSection(caps: SurfaceCaps): string {
-  const entries = [ROUTE_SEARCH, ROUTE_CALL_URL, ROUTE_COST, ROUTE_PAY, ROUTE_WALLET];
+  const entries = [
+    ROUTE_SEARCH,
+    ROUTE_CALL_URL,
+    ROUTE_COST,
+    ROUTE_PAY,
+    caps.surface === 'hosted' ? ROUTE_PERMISSION_HOSTED : ROUTE_WALLET,
+  ];
   if (caps.hasPortfolioTool) entries.push(ROUTE_PORTFOLIO);
   if (caps.hasSettings) entries.push(ROUTE_SETTINGS);
   else if (caps.surface === 'local') entries.push(ROUTE_SETTINGS_CLI);
   if (caps.hasPasskeyTools) entries.push(ROUTE_PASSKEY);
-  entries.push(cardsOn(caps) ? ROUTE_CARD : ROUTE_CARD_TO_WALLET);
+  if (cardsOn(caps)) entries.push(ROUTE_CARD);
+  else entries.push(caps.surface === 'hosted' ? ROUTE_CARD_HOSTED : ROUTE_CARD_TO_WALLET);
   return [ROUTING_HEADER, ...entries].join('\n\n');
 }
 
@@ -160,17 +173,17 @@ const WALLET_MULTICHAIN = `x402_wallet — Reads the local file-backed or enviro
 
 // New hosted-variant prose (the ONLY new sentences; no dollar amounts):
 const WALLET_SOLANA_ONLY =
-  'x402_wallet — Reads the Dexter Wallet bound to the authenticated MCP session and shows its Solana receive address and verified balance state. It accepts no caller-supplied wallet address or user handle. Funding: USDC on Solana only — the passkey vault settles on Solana. Never quote a deposit address on any other chain on this surface.';
+  "x402_wallet — Reads this agent's live permission on the Dexter Account bound to the authenticated MCP session: whether it is active, the per-payment limit, what is left for the period and in total, the one payee it allows, the asset, and the expiry. It accepts no caller-supplied account address or user handle.";
 
 const TOOL_PORTFOLIO_HOSTED =
-  'dexter_portfolio — Reads the exact governed asset inventory bound to the authenticated MCP session. It accepts no caller-supplied handle, wallet, vault, actor, agent, grant, role, or authority. Use its canonical mint, quantity, valuation, and availableActions fields; keep portfolio value separate from spendable cash and never infer a capability from display metadata.';
+  'dexter_portfolio — Reads the exact governed asset inventory bound to the authenticated MCP session. It accepts no caller-supplied handle, account, wallet, actor, agent, grant, role, or authority. Use its canonical mint, quantity, valuation, and availableActions fields; keep portfolio value separate from spendable cash and never infer a capability from display metadata.';
 
 const TOOL_PORTFOLIO_LOCAL =
-  'dexter_portfolio — Reads the governed asset inventory from the separate Dexter Wallet account linked by `opendexter connect`. It accepts no caller-supplied identity. This is a read-only hosted-account link: x402_wallet, x402_access, and x402_fetch continue to use the local file-backed or environment-configured signer. Never infer payment authority or local signer control from the portfolio response.';
+  'dexter_portfolio — Reads the governed asset inventory from the separate Dexter Account linked by `opendexter connect`. It accepts no caller-supplied identity. This is a read-only hosted-account link: x402_wallet, x402_access, and x402_fetch continue to use the local file-backed or environment-configured signer. Never infer payment authority or local signer control from the portfolio response.';
 
 const TOOL_SETTINGS = `x402_settings — Shows and sets the per-call USDC spend cap (maxAmountUsdc). The cap is live; changing it takes effect on the next call with no restart.`;
 
-const PASSKEY_TOOLS = `dexter_passkey — Compatibility wallet-status view for this surface. Protected wallet and payment tools use the host's native OpenDexter Connect action. Connector authentication, MCP-session wallet binding, and passkey-wallet readiness are separate states; do not claim one proves another.
+const PASSKEY_TOOLS = `dexter_passkey — Compatibility Account-status view for this surface. Protected Account and payment tools use the host's native OpenDexter Connect action. Connector authentication, MCP-session Account binding, and the owner's passkey approval of the agent connection are separate states; do not claim one proves another.
 
 dexter_passkey_probe — One-button WebAuthn capability test for environments where passkey support is uncertain. Use only when the user reports the enroll ceremony failing.`;
 
@@ -204,8 +217,12 @@ const FAIL_POLICY_LOCAL = `"Payment policy blocked this call ... Current maxAmou
   The endpoint costs more than the per-call cap. Tell the user the real price and the current cap. Do not silently raise the cap. Offer: have the user run \`opendexter settings\`, or pass a separately approved one-call maxAmountUsdc override on x402_fetch. Let the user choose.`;
 
 const HOSTED_POLICY_RECIPE =
-  `A payment refused for exceeding a spend limit
-  Spend caps on this surface are enforced server-side by the wallet mandate (a per-call cap and a daily cap). Report the limit named in the error to the user. Caps cannot be raised in this conversation; the user manages their wallet at https://dexter.cash/wallet.`;
+  `A payment that needs the owner's approval
+  x402_check or x402_fetch returns authorization_required with a plain message and a consentUrl on dexter.cash. Give the user the message and the consentUrl; the Account owner approves there. Resume the same request after approval. The permission cannot be changed in this conversation; the owner manages agent connections at https://dexter.cash/account/agents.`;
+
+const HOSTED_PAYEE_RECIPE =
+  `permission_payee_mismatch
+  The permission does not cover this seller. The message names the one seller the agent can pay. Tell the user; do not retry or switch sellers on your own.`;
 
 const FAIL_BALANCE = `"Insufficient balance for this call"
   The cap is fine; the wallet is short of USDC on that chain. Call x402_wallet, give the user the deposit address for the chain named in the error, and the amount needed.`;
@@ -215,7 +232,7 @@ const FAIL_WALLETLESS_LOCAL = `"Wallet does not expose private keys for auto-pay
 
 const HOSTED_WALLETLESS_RECIPE =
   `A protected tool reports authentication_required
-  Let the host show its native OpenDexter Connect action. After authorization succeeds, retry the same approved tool call once. OAuth account authorization does not by itself prove that a ready passkey wallet is bound. If the authenticated result reports wallet-not-ready, use x402_wallet to read that state and follow its activation guidance. Never invent or surface a personalized connector URL.`;
+  Let the host show its native OpenDexter Connect action. After authorization succeeds, retry the same approved tool call once. OAuth account authorization does not by itself prove that the owner has approved this agent connection with their passkey. If the authenticated result reports that the connection is not ready, use x402_wallet to read the permission. Never invent or surface a personalized connector URL.`;
 
 const FAIL_402 = `402 with no usable requirements, or an endpoint returns 402 to x402_access
   The endpoint is misconfigured or you used the wrong tool. Re-run x402_check and follow its authMode.`;
@@ -225,7 +242,7 @@ const EXPLORER = `After a successful paid call, link the settlement transaction 
 function failuresSection(caps: SurfaceCaps): string {
   const entries = [
     caps.surface === 'local' ? FAIL_POLICY_LOCAL : HOSTED_POLICY_RECIPE,
-    FAIL_BALANCE,
+    caps.surface === 'local' ? FAIL_BALANCE : HOSTED_PAYEE_RECIPE,
     caps.surface === 'local' ? FAIL_WALLETLESS_LOCAL : HOSTED_WALLETLESS_RECIPE,
     FAIL_402,
     EXPLORER,
@@ -332,11 +349,12 @@ export function buildServerInstructions(caps: SurfaceCaps): string {
   return sections.join('\n\n');
 }
 
-// The local rendering ships cards-off. HOSTED_CAPS preserves the last
-// published six-tool compatibility rendering only; current hosted product
-// truth comes from dexter-mcp's complete source-owned descriptor/instructions.
+// The local rendering ships cards-off. HOSTED_CAPS is a compatibility
+// rendering only (no portfolio tool, since an Account session lists none);
+// current hosted product truth comes from dexter-mcp's complete source-owned
+// descriptor/instructions.
 export const LOCAL_CAPS: SurfaceCaps = { surface: 'local', hasSettings: false, hasCardLoginStart: false, hasPasskeyTools: false, hasSkillTools: false, hasDocsResources: true, multichainFunding: true, hasPortfolioTool: true, hasCardTools: false };
-export const HOSTED_CAPS: SurfaceCaps = { surface: 'hosted', hasSettings: false, hasCardLoginStart: false, hasPasskeyTools: false, hasSkillTools: false, hasDocsResources: true, multichainFunding: false, hasPortfolioTool: true, hasCardTools: false };
+export const HOSTED_CAPS: SurfaceCaps = { surface: 'hosted', hasSettings: false, hasCardLoginStart: false, hasPasskeyTools: false, hasSkillTools: false, hasDocsResources: true, multichainFunding: false, hasPortfolioTool: false, hasCardTools: false };
 
 /** @deprecated Use buildServerInstructions(caps) — this is the local-default rendering. */
 export const SERVER_INSTRUCTIONS = buildServerInstructions(LOCAL_CAPS);

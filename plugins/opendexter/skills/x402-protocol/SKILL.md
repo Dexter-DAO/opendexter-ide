@@ -10,7 +10,7 @@ Treat an x402 call as four distinct stages:
 1. The provider returns requirements for the exact URL, method, and body.
 2. The client selects a compatible requirement under the approved spend
    ceiling.
-3. The authorized wallet constructs and dispatches payment proof.
+3. The authorized payer constructs and dispatches payment proof.
 4. The provider and facilitator return definitive settlement evidence.
 
 Hosted OpenDexter keeps the request and execution state behind one opaque
@@ -23,7 +23,7 @@ settled. A provider HTTP `2xx` response alone does not prove settlement.
 ## Hosted OpenDexter constraints
 
 - All tools require OpenDexter OAuth before initialization, discovery, or use.
-- The passkey wallet pays on Solana.
+- The Dexter Account pays on Solana.
 - Use the CAIP-2 Solana mainnet identifier
   `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`.
 - USDC uses six decimal places. One cent is `10000` base units.
@@ -50,7 +50,7 @@ settled. A provider HTTP `2xx` response alone does not prove settlement.
   redispatching it.
 - `x402_access` handles wallet-proof/Sign-In-With-X requests and must not be used
   to bypass a paid requirement.
-- `dexter_wallet` reports the currently bound Dexter Wallet; it does not prove an
+- `dexter_account` reports this agent's live permission; it does not prove an
   external provider's settlement.
 
 ## Settlement states

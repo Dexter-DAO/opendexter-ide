@@ -1,4 +1,4 @@
-<title>Connect your Dexter wallet — OpenDexter</title>
+<title>Connect your Dexter Account · OpenDexter</title>
 <style>
   :root {
     --ink: #0b0d12;
@@ -147,12 +147,12 @@
 
 <main class="wrap">
   <p class="eyebrow">OpenDexter</p>
-  <h1>Connect your wallet<br>to your terminal.</h1>
-  <p class="lede">Your Dexter Wallet lives behind your passkey. Connect the local OpenDexter proxy to the same hosted governed wallet for account reads and bounded x402 execution. <strong>No keys copied. No passwords.</strong></p>
+  <h1>Connect your Dexter Account<br>to your terminal.</h1>
+  <p class="lede">Your Dexter Account is controlled by your passkey. Connect the local OpenDexter proxy to the same hosted governed runtime for account reads and bounded x402 execution. <strong>No keys copied. No passwords.</strong></p>
 
   <div class="need">
     <span><b>You need:</b> the OpenDexter tool</span>
-    <span><b>and:</b> a Dexter wallet from dexter.cash</span>
+    <span><b>and:</b> a Dexter Account from dexter.cash</span>
     <span><b>time:</b> ~1 minute</span>
   </div>
 
@@ -172,41 +172,29 @@
         <div class="term-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="term-label">terminal</span></div>
 <pre><span class="p">$</span> opendexter connect
 
-<span class="c">── Connect your Dexter wallet ──────────────</span>
-Approve with your passkey — any one of these:
-
-  1. Open this link
-  2. Or scan the QR code
-  3. Or enter code <span class="a">PTXF-HHXQ</span> at dexter.cash/wallet/connect
-
+<span class="c">Opening the approval page in your browser…</span>
 <span class="c">Waiting for approval…</span></pre>
       </div>
-      <p>Your terminal offers three ways in. You only need <strong>one</strong>.</p>
+      <p>Connect opens your browser at the approval page on your Dexter Account. On a machine without a browser, it shows a short code instead; enter it on any other device where you can sign in to your Dexter Account.</p>
     </li>
 
     <li class="step">
       <div class="step-title">Approve with your passkey</div>
-      <ul class="options">
-        <li><b>Laptop</b><span>Click the link — your browser opens the approval page.</span></li>
-        <li><b>Phone</b><span>Scan the QR code with your camera.</span></li>
-        <li><b>Server</b><span>No browser? Type the short code at dexter.cash/wallet/connect on any device.</span></li>
-      </ul>
-      <p>The page shows <strong>which app is asking</strong>, the requested authority, and its limits. Tap Face ID or your fingerprint. That's the only thing that approves — and it never leaves your device.</p>
+      <p>The page shows <strong>which app is asking</strong> and the permission it requests: the payee, the per-payment, period and total limits, and when it expires. Approve with your passkey. That is the only thing that approves the connection, and it never leaves your device.</p>
     </li>
 
     <li class="step">
-      <div class="step-title">Verify authority, then see your wallet</div>
+      <div class="step-title">Verify authority, then see your account</div>
       <div class="term">
         <div class="term-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="term-label">terminal</span></div>
 <pre><span class="p">$</span> opendexter connect status
 
 Authority status: <span class="g">active</span>
-Grant ID: <span class="a">grant_…</span>
 Remaining: <span class="a">current live capacity</span>
 
 <span class="p">$</span> opendexter wallet
 
-Dexter wallet
+Dexter Account
   lane: <span class="g">connected</span>
 
   USDC balance
@@ -215,19 +203,20 @@ Dexter wallet
   Deposit address
     <span class="a">3NWeBKn…QR9Ke</span></pre>
       </div>
-      <p>Payment authority is active only when status proves the expected grant, limits, remaining capacity, expiry, role, and revocation state. The wallet command then shows the connected balance, deposit address, and authority evidence.</p>
+      <p>Payment authority is active only when status proves the approved connection, its limits, remaining capacity, expiry, and revocation state. The wallet command then shows the connected balance, deposit address, and authority evidence.</p>
     </li>
   </ol>
 
   <div class="payoff">
     <h2>That's the whole thing.</h2>
     <div class="safety">
-      <div class="row"><span class="k">Your keys</span><span class="v">No private key is copied into the terminal. Your <strong>passkey</strong> approves the connection — no password or secret key to paste.</span></div>
-      <div class="row"><span class="k">Payment source</span><span class="v">Account-bound tools use the same hosted Dexter Wallet grant. The local proxy has <strong>no local signer fallback</strong>.</span></div>
-      <div class="row"><span class="k">OAuth scope</span><span class="v">The request uses exact scope <span style="font-family:var(--mono)">vault</span>. Dexter's signed <span style="font-family:var(--mono)">dexter_surface</span> token claim is separate, not a requested scope.</span></div>
+      <div class="row"><span class="k">Your keys</span><span class="v">No private key is copied into the terminal. Your <strong>passkey</strong> approves the connection. There is no password or secret key to paste.</span></div>
+      <div class="row"><span class="k">Payment source</span><span class="v">Account-bound tools use your Dexter Account under the connection's permission. The local proxy has <strong>no local signer fallback</strong>.</span></div>
+      <div class="row"><span class="k">Over a limit</span><span class="v">A payment over the connection's limits waits for your approval instead of paying.</span></div>
+      <div class="row"><span class="k">OAuth scope</span><span class="v">The request uses exact scope <span style="font-family:var(--mono)">account.payments</span>. Dexter's signed <span style="font-family:var(--mono)">dexter_surface</span> token claim is separate, not a requested scope.</span></div>
       <div class="row"><span class="k">Old files</span><span class="v">Legacy wallet files are preserved. Explicit recovery may parse one for validated public addresses and balances, but never derives, returns, exports, or enables its private-key fields.</span></div>
-      <div class="row"><span class="k">Your control</span><span class="v">Revoke the connector at <a href="https://dexter.cash/wallet">dexter.cash/wallet</a>. <span style="font-family:var(--mono)">opendexter connect disconnect</span> only removes this terminal's stored session.</span></div>
-      <div class="row"><span class="k">Anywhere</span><span class="v">Laptop or a headless server over SSH — the short-code path always works when there's no browser.</span></div>
+      <div class="row"><span class="k">Your control</span><span class="v">Revoke the connection on your Account's agents page at <a href="https://dexter.cash/account/agents">dexter.cash/account/agents</a>. <span style="font-family:var(--mono)">opendexter connect disconnect</span> only removes this terminal's stored session.</span></div>
+      <div class="row"><span class="k">Anywhere</span><span class="v">Laptop or a headless server over SSH. With no browser, the short-code path works.</span></div>
       <div class="row"><span class="k">To fund it</span><span class="v">Send USDC on Solana to the deposit address <span style="font-family:var(--mono)">opendexter wallet</span> shows you. Always that one.</span></div>
     </div>
   </div>

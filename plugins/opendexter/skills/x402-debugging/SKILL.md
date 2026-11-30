@@ -1,6 +1,6 @@
 ---
 name: x402-debugging
-description: "Diagnose hosted OpenDexter x402, OAuth, wallet-binding, intent, provider, and settlement failures without risking a duplicate payment. Use when check, fetch, status, access, or wallet fails."
+description: "Diagnose hosted OpenDexter x402, OAuth, Account-binding, intent, provider, and settlement failures without risking a duplicate payment. Use when check, fetch, status, access, or an Account read fails."
 ---
 
 # OpenDexter Debugging
@@ -12,20 +12,23 @@ Identify the failed layer before retrying:
 2. **OAuth connection**: the initial initialize or tool-discovery request gets
    an HTTP 401 before tools appear, or an established connection later returns
    `authentication_required`.
-3. **Wallet binding**: OAuth succeeded, but no ready Dexter Wallet is bound.
+3. **Account binding**: OAuth succeeded, but no approved, ready agent
+   connection to a Dexter Account is bound.
 4. **Quote or intent custody**: an authorized `x402_check` cannot obtain
    requirements, or a purchasable `quoteOnly=false` result has no executable
    `intentId`. A `quoteOnly=true` result is non-purchasable by design.
-5. **Hosted authority**: the same intent needs consent before execution.
+5. **Hosted authority**: `authorization_required` means the same intent needs
+   the owner's approval; `permission_payee_mismatch` means the permission does
+   not cover that seller.
 6. **Payment build**: requirements exist, but payment proof was not constructed.
 7. **Dispatch or validation**: proof was sent and rejected.
 8. **Settlement**: dispatch occurred, but definitive finality is absent.
 9. **Provider response**: settlement succeeded, but the merchant returned an
    application error.
 
-These layers are independent. Connector installation, OAuth, wallet binding,
-passkey enrollment, payment construction, and merchant settlement do not prove
-one another.
+These layers are independent. Connector installation, OAuth, Account binding,
+the owner's passkey approval, payment construction, and merchant settlement do
+not prove one another.
 
 ## Safe response
 
@@ -33,16 +36,18 @@ one another.
   `https://open.dexter.cash/mcp`, complete OAuth, and reload the tool list once.
 - If an established connection later returns `authentication_required`, let
   the host resume OAuth and retry the same tool once.
-- For wallet-not-ready, call `dexter_wallet`; do not invent or surface a
-  personalized connector or legacy pairing URL.
-- For insufficient funds, use the returned `receiveAddress`. Never use
-  `vaultPda` or Swig state as a deposit fallback.
+- To see whether the permission is active and what it allows, call
+  `dexter_account`. Do not invent or surface a personalized connector or
+  legacy pairing URL.
 - For quote-above-limit, stop and request a new explicit ceiling from the user.
+- For `authorization_required`, pass on the plain message and the returned
+  `consentUrl` on dexter.cash so the owner can approve, then resume the same
+  intent. Do not route around the permission.
+- For `permission_payee_mismatch`, tell the user which seller the permission
+  allows, as named in the message, and do not retry.
 - For `quoteOnly=true`, report that the checked quote has no executable intent
   and do not call `x402_fetch`. For `quoteOnly=false` without an `intentId`,
   stop and preserve the same request; do not invent an intent ID.
-- For hosted consent, preserve the same `intentId`, complete the returned
-  Dexter consent surface, and resume only that intent.
 - For malformed requirements or build failure, preserve `intentId`, stage, and
   the safe error code for diagnosis.
 - For any preparing, ambiguous, or post-dispatch result, call `x402_status`

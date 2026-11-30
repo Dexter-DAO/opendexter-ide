@@ -11,15 +11,22 @@ const legacyHosted = buildServerInstructions(HOSTED_CAPS);
 // Pre-ruling caps: what a consumer still pinned to card-era behavior renders.
 const cardsOnLocal = buildServerInstructions({ ...LOCAL_CAPS, hasCardTools: true, hasCardLoginStart: true });
 
-describe('legacy six-tool HOSTED_CAPS compatibility rendering', () => {
+describe('legacy HOSTED_CAPS compatibility rendering', () => {
   it('never mentions tools the legacy compatibility roster lacks', () => {
     expect(legacyHosted).not.toContain('x402_settings');
     expect(legacyHosted).not.toContain('card_login_start');
     expect(legacyHosted).not.toContain('maxAmountUsdc');
   });
-  it('is Solana-only on funding and forbids EVM deposit advice', () => {
-    expect(legacyHosted).toContain('USDC on Solana only');
+  it('describes the Account permission read and no deposit or balance advice', () => {
+    expect(legacyHosted).toContain("Reads this agent's live permission on the Dexter Account");
+    expect(legacyHosted).toContain('the one payee it allows');
     expect(legacyHosted).not.toContain('Funding chains: Solana, Base');
+    expect(legacyHosted).not.toMatch(/deposit address|Insufficient balance/);
+  });
+  it('routes owner approval and payee refusals to their hosted errors', () => {
+    expect(legacyHosted).toContain('authorization_required with a plain message and a consentUrl on dexter.cash');
+    expect(legacyHosted).toContain('permission_payee_mismatch');
+    expect(legacyHosted).toContain('names the one seller the agent can pay');
   });
   it('keeps compatibility-only passkey and skill tools out of product guidance', () => {
     expect(legacyHosted).not.toContain('dexter_passkey');
@@ -27,17 +34,16 @@ describe('legacy six-tool HOSTED_CAPS compatibility rendering', () => {
     expect(legacyHosted).not.toContain('x402_compose_skill');
     expect(legacyHosted).not.toContain('promote_skill');
   });
-  it('documents the session-bound portfolio tool without caller authority', () => {
-    expect(legacyHosted).toContain('dexter_portfolio');
-    expect(legacyHosted).toContain('accepts no caller-supplied handle');
-    expect(legacyHosted).toContain('portfolio value separate from spendable cash');
+  it('lists no portfolio tool, which an Account session does not have', () => {
+    expect(legacyHosted).not.toContain('dexter_portfolio');
+    expect(legacyHosted).toContain('accepts no caller-supplied account address');
   });
   it('routes walletless users to dexter_passkey, not env vars', () => {
     expect(legacyHosted).not.toContain('DEXTER_PRIVATE_KEY');
   });
-  it('uses native OAuth wording and separates account authorization from wallet readiness', () => {
+  it('uses native OAuth wording and separates account authorization from connection approval', () => {
     expect(legacyHosted).toContain("native OpenDexter Connect action");
-    expect(legacyHosted).toContain("does not by itself prove that a ready passkey wallet is bound");
+    expect(legacyHosted).toContain("does not by itself prove that the owner has approved this agent connection");
     expect(legacyHosted).not.toMatch(/\b(?:setup|enroll) link\b|\brelay(?:ing|ed|s)?\b/i);
   });
   it('contains no hardcoded cap dollar amounts', () => {
@@ -58,9 +64,10 @@ describe('cards-off local and legacy compatibility renderings', () => {
       expect(rendering).not.toContain('Do not guess personal data');
     }
   });
-  it('routes card intent to the wallet + web page instead', () => {
+  it('routes card intent to the web page (and the local wallet) instead', () => {
+    expect(local).toContain('the card lives in the wallet');
+    expect(legacyHosted).not.toContain('the card lives in the wallet');
     for (const rendering of [legacyHosted, local]) {
-      expect(rendering).toContain('the card lives in the wallet');
       expect(rendering).toContain('https://dexter.cash/dextercard');
     }
   });
@@ -101,7 +108,7 @@ describe('local rendering (LOCAL_CAPS)', () => {
     expect(local).not.toContain('dexter_passkey');
     expect(local).toContain('dexter_portfolio');
     expect(local.toLowerCase()).toContain('keep portfolio value separate from spendable cash');
-    expect(local).toContain('separate Dexter Wallet account linked by `opendexter connect`');
+    expect(local).toContain('separate Dexter Account linked by `opendexter connect`');
     expect(local).toContain('x402_fetch continue to use the local file-backed or environment-configured signer');
     expect(local).not.toContain('bound to the authenticated MCP session');
   });
@@ -159,7 +166,7 @@ describe('assertInstructionRosterParity', () => {
     )).toThrow(/x402_settings.*card_login_start|card_login_start.*x402_settings/);
   });
   it('local and legacy compatibility renderings are internally roster-safe', () => {
-    const hostedRoster = ['x402_search','x402_fetch','x402_check','x402_access','x402_wallet','dexter_portfolio'];
+    const hostedRoster = ['x402_search','x402_fetch','x402_check','x402_access','x402_wallet'];
     const localRoster  = ['x402_search','x402_fetch','x402_check','x402_access','x402_wallet','dexter_portfolio'];
     expect(() => assertInstructionRosterParity(legacyHosted, hostedRoster)).not.toThrow();
     expect(() => assertInstructionRosterParity(local, localRoster)).not.toThrow();

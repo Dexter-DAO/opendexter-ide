@@ -1,7 +1,7 @@
 {
   "name": "opendexter",
   "version": "0.6.8",
-  "description": "Discover services and providers with Indexter, and use a governed Dexter Wallet in ChatGPT and Codex.",
+  "description": "Discover services and providers with Indexter, and use a governed Dexter Account in ChatGPT and Codex.",
   "author": {
     "name": "Dexter Labs Corporation",
     "email": "dev@dexter.cash",
@@ -16,7 +16,7 @@
     "x402",
     "mpp",
     "paid-apis",
-    "passkey-wallet",
+    "dexter-account",
     "solana",
     "skills",
     "indexter",
@@ -35,11 +35,11 @@
       "Read",
       "Write"
     ],
-    "shortDescription": "Discover services and use Dexter Wallet in ChatGPT and Codex.",
-    "longDescription": "OpenDexter connects ChatGPT and Codex to the user's passkey-controlled Dexter Wallet. Use Indexter to find services, discover tools on a known MCP server, buy supported services, read holdings and complete supported tokenized-stock trades under the user's active permissions. Existing task authorization carries through preparation and useful follow-up reads; ask for a missing consequential decision.\n\nOAuth connects the wallet before discovery. The hosted server registers fifteen tools: fourteen model-callable tools and app-only indexter_discover. Use dexter_report_work to record the agent's own work statement and update it as work changes. Send one contextual request to indexter_search and preserve the user's wording in originalQuery. Actors remain catalog-only. Native MCP discovery uses x402_mcp_tools; the selected tool follows the same checked-purchase flow. A purchasable check returns the opaque intent used for execution. Uncertain results retain that intent for observation.\n\nTrade results show verified readable amounts and actual proceeds when receipt evidence is available, with estimates identified separately. Provider content completes the original task even while payment observation is pending. Exact raw evidence remains available. Sell accepts the dollar value you want to sell or a token amount; expected and actual proceeds remain distinct. Governed Send is unavailable in this runtime. Wallet keys, signing material and login secrets stay out of the conversation.",
+    "shortDescription": "Discover services and use your Dexter Account in ChatGPT and Codex.",
+    "longDescription": "OpenDexter connects ChatGPT and Codex to the user's Dexter Account through an agent connection the owner approves with their passkey. Use Indexter to find services, discover tools on a known MCP server, check prices, and buy supported services within the permission the owner approved. Existing task authorization carries through checks and useful follow-up reads; ask for a missing consequential decision.\n\nOAuth connects the Account before discovery. The hosted server registers nine tools: eight model-callable tools and app-only indexter_discover. dexter_account reads the agent's live permission: whether it is active, the per-payment limit, what is left for the period and in total, the one payee it allows, the asset and the expiry. dexter_find_assets finds a stock or token, or resolves a company name, ticker or mint; keep different issuers and same-symbol tokens distinct. Send one contextual request to indexter_search and preserve the user's wording in originalQuery. Actors remain catalog-only. Native MCP discovery uses x402_mcp_tools; the selected tool follows the same checked-purchase flow. A purchasable check returns the opaque intent used for execution. Uncertain results retain that intent for observation.\n\nA payment that needs the owner's approval returns authorization_required with a plain message and a consent link on dexter.cash. A seller outside the permission returns permission_payee_mismatch, naming the one seller the agent can pay. Provider content completes the original task even while payment observation is pending. Exact raw evidence remains available. Keys, signing material and login secrets stay out of the conversation.",
     "defaultPrompt": [
-      "Do I have a Dexter Wallet?",
-      "What is in my wallet, and what can I do with it?",
+      "Is my Dexter Account connected, and what can my agent spend?",
+      "Which seller can my agent pay, and how much is left this period?",
       "Find an API for this job and show me what it costs.",
       "What does Indexter offer, and which providers can I explore?"
     ],
