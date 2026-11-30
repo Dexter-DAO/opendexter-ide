@@ -62,12 +62,32 @@ const HOSTED_TOOLS = Object.freeze([
 ]);
 
 // HOSTED_TOOLS is the roster frozen in references/hosted-contract.json, which
-// still carries the Vault-era names until it is regenerated at release. The
-// skills already guide the Dexter Account names that ship with the
-// `account.payments` scope change.
-const GUIDE_MODEL_TOOLS = Object.freeze(
-  HOSTED_TOOLS.map((name) => name.replace(/^dexter_wallet(?=$|_)/, "dexter_account")),
-);
+// still carries the Vault-era roster until it is regenerated at release. The
+// skills guide the model-callable tools an `account.payments` session lists;
+// app-only `indexter_discover` is checked alongside them.
+const GUIDE_MODEL_TOOLS = Object.freeze([
+  "indexter_search",
+  "x402_mcp_tools",
+  "x402_check",
+  "x402_fetch",
+  "x402_status",
+  "x402_access",
+  "dexter_account",
+]);
+
+// Tools an Account session does not list. Guidance must not name them.
+const NOT_ON_ACCOUNT_ROSTER = Object.freeze([
+  "dexter_account_portfolio",
+  "dexter_account_history",
+  "dexter_find_assets",
+  "dexter_prepare_asset_action",
+  "dexter_execute_asset_action",
+  "dexter_asset_action_status",
+  "dexter_reconcile_asset_action",
+  "dexter_trade",
+  "dexter_report_work",
+  "x402_prepare_tab",
+]);
 
 const ANONYMOUS_TOOLS = Object.freeze([]);
 
@@ -1165,13 +1185,9 @@ test("both formats expose only the three hosted-contract skills", async () => {
     assert.match(umbrella, /call `x402_check`/i);
     assert.match(umbrella, /maxAmountAtomic/);
     assert.match(umbrella, /Never automatically retry/i);
-    assert.match(umbrella, /canonical `assetId`/);
-    assert.match(umbrella, /reusable[\s\S]{0,40}bounded mandate/i);
-    assert.match(umbrella, /There is no public authorize tool/i);
-    assert.match(
-      umbrella,
-      /`dexter_execute_asset_action` only with a new stable `operationId` and[\s\S]{0,80}`intentId`/,
-    );
+    assert.match(umbrella, /`authorization_required`[\s\S]{0,200}`consentUrl` on dexter\.cash/);
+    assert.match(umbrella, /`permission_payee_mismatch`[\s\S]{0,200}one seller the agent can pay/);
+    assert.match(umbrella, /There is no\s+approval tool/i);
   }
 });
 
@@ -1190,7 +1206,7 @@ test("one canonical hosted skill generates ChatGPT, Codex, and Claude guidance",
   );
   assert.equal(codex, claude);
   assert.match(codex, /shared by ChatGPT, Codex, and\s+Claude Code/i);
-  assert.match(codex, /Do I have a Dexter Account\?/i);
+  assert.match(codex, /Is my Dexter Account connected\?/i);
   assert.match(codex, /local seven-tool npm\/stdio edition/i);
   assert.notEqual(codex, local);
   assert.match(local, /local CLI\/MCP edition/i);
@@ -1216,7 +1232,7 @@ test("one canonical hosted skill generates ChatGPT, Codex, and Claude guidance",
   assert.match(stdout, /hosted skill parity ok \(5 files\)/);
 });
 
-test("both formats guide the OAuth-required fifteen-tool hosted roster", async () => {
+test("both formats guide the OAuth-required eight-tool Account roster", async () => {
   for (const root of [codexRoot, claudeRoot]) {
     const umbrella = await readFile(
       resolve(root, "skills/opendexter/SKILL.md"),
@@ -1226,50 +1242,29 @@ test("both formats guide the OAuth-required fifteen-tool hosted roster", async (
       resolve(root, "skills/opendexter/references/routing-and-safety.md"),
       "utf8",
     );
+    const readme = await readFile(resolve(root, "README.md"), "utf8");
     assert.deepEqual(namedTools(umbrella), [...GUIDE_MODEL_TOOLS, "indexter_discover"].sort());
     assert.deepEqual(namedTools(routing), [...GUIDE_MODEL_TOOLS, "indexter_discover"].sort());
     assert.match(umbrella, /OAuth must complete[\s\S]*Every hosted\s+tool/i);
-    assert.match(routing, /OAuth is required[\s\S]*registers fifteen tools/i);
-    const readme = await readFile(resolve(root, "README.md"), "utf8");
-    assert.match(readme, /registers fifteen tools: fourteen model-callable/i);
-    assert.match(readme, /CLI `1\.24\.1`[\s\S]*does not (?:include reporting|expose `dexter_report_work`)/);
-    assert.match(readme, /SKILL\.md#report-current-work/);
+    assert.match(umbrella, /registers eight tools\. The seven tools above are\s+model-callable/);
+    assert.match(routing, /OAuth is required[\s\S]*registers eight tools/i);
+    assert.match(readme, /registers eight tools: seven model-callable/i);
     for (const text of [umbrella, routing, readme]) {
-      assert.match(text, /current turn's callable tools/);
-      assert.match(text, /same `operationId` and\s+identical fields/);
-      assert.match(text, /revision conflict/);
+      assert.match(text, /`dexter_account`/);
+      assert.match(text, /authorization_required/);
+      assert.match(text, /permission_payee_mismatch/);
     }
-    for (const text of [umbrella, routing]) {
-      assert.match(text, /`observedAt` and `expiresAt`/);
-      assert.match(text, /original timestamps/);
-      assert.match(text, /`currentReport` and\s+`currentRevision`/);
-      assert.match(text, /returned `currentRevision` as `expectedRevision`/);
-    }
-    const reportSection = umbrella.split("## Report current work\n")[1]?.split("\n## ")[0];
-    assert.ok(reportSection, "work-report guidance is present");
-    const example = JSON.parse(reportSection.match(/```json\n([\s\S]*?)\n```/)[1]);
-    assert.match(example.operationId, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
-    assert.deepEqual(Object.keys(example).sort(), ["expectedRevision", "operationId", "state", "summary"]);
-    assert.equal(example.expectedRevision, 0);
-    assert.equal(example.state, "working");
-    assert.equal(example.summary, "Reviewing the deployment logs");
     assert.doesNotMatch(umbrella, /anonymous roster|OAuth adds exactly seven/i);
     assert.doesNotMatch(routing, /five entry tools|OAuth adds exactly seven/i);
-    assert.match(routing, /Buy[\s\S]*USDC input[\s\S]*6-decimal base units/i);
-    assert.match(routing, /Stock Sell[\s\S]*direct token `amountAtomic`/i);
-    assert.match(
-      routing,
-      /Send[\s\S]*protected_agent_send_sdk_required[\s\S]*no executable intent/i,
-    );
-    assert.match(routing, /Execute receives only[\s\S]*`operationId`[\s\S]*`intentId`/i);
-    for (const retired of RETIRED_HOSTED_TOOLS) {
+    for (const retired of [...RETIRED_HOSTED_TOOLS, ...NOT_ON_ACCOUNT_ROSTER]) {
       assert.doesNotMatch(umbrella, new RegExp(`\\b${retired}\\b`), retired);
       assert.doesNotMatch(routing, new RegExp(`\\b${retired}\\b`), retired);
+      assert.doesNotMatch(readme, new RegExp(`\\b${retired}\\b`), retired);
     }
   }
 });
 
-test("both formats preserve current Indexter and governed-stock semantics", async () => {
+test("both formats preserve current Indexter and purchase semantics", async () => {
   for (const root of [codexRoot, claudeRoot]) {
     const umbrella = await readFile(
       resolve(root, "skills/opendexter/SKILL.md"),
@@ -1290,9 +1285,6 @@ test("both formats preserve current Indexter and governed-stock semantics", asyn
         "degradedMessage",
         "quoteOnly=false",
         "quoteOnly=true",
-        "companyQuery",
-        "shareQuantity",
-        "maximumSpendAtomic",
       ]) {
         assert.match(text, new RegExp(token));
       }
@@ -1300,39 +1292,30 @@ test("both formats preserve current Indexter and governed-stock semantics", asyn
       assert.match(text, /strong result/i);
       assert.match(text, /related result/i);
       assert.match(text, /quoteOnly=false[\s\S]*intentId/i);
-      assert.match(text, /quoteOnly=true[\s\S]*no executable intent/i);
-      assert.match(text, /natural-language stock Buy or Sell/i);
-      assert.match(text, /portfolio-derived[\s\S]{0,20}(?:stock )?`assetId`/i);
-      assert.match(text, /minimum-receive/i);
-      assert.match(text, /overfill/i);
-      assert.match(text, /Stock Sell[\s\S]*amountAtomic/i);
-      assert.match(text, /(?:does not accept|never accepts) `shareQuantity`/i);
+      assert.match(text, /quoteOnly=true[\s\S]*no executable\s+intent/i);
     }
   }
 });
 
-test("both formats explain dollar Sell sizing, quote proceeds, and raw input compatibility", async () => {
+test("hosted guidance carries no asset-action, trade, report or Tab guidance", async () => {
   for (const root of [codexRoot, claudeRoot]) {
     for (const relativePath of [
       "README.md",
+      ".mcp.json",
+      root === codexRoot ? ".codex-plugin/plugin.json" : ".claude-plugin/plugin.json",
+      ...(root === codexRoot ? ["skills/opendexter/agents/openai.yaml"] : []),
       "skills/opendexter/SKILL.md",
       "skills/opendexter/references/routing-and-safety.md",
+      "skills/opendexter/references/authentication.md",
+      "skills/x402-debugging/SKILL.md",
+      "skills/x402-protocol/SKILL.md",
     ]) {
-      const text = (await readFile(resolve(root, relativePath), "utf8")).replace(/\s+/g, " ");
-      assert.match(text, /positive human decimal/);
-      assert.match(text, /USD market value (?:to sell )?at preparation/);
-      assert.match(text, /latest reported USD price/);
-      assert.match(text, /executable quote supplies expected and minimum USDC proceeds/i);
-      assert.match(text, /(?:approximate until the receipt|receipt supplies actual proceeds)/);
-      assert.match(text, /Use exactly one of `valueUsd`[\s\S]{0,65}(?:and|,) (?:direct token )?`amountAtomic`/i);
-      assert.match(text, /(?:non-stock Sell accepts[\s\S]{0,25}|non-stock Sell uses the )canonical `assetId`/i);
-      assert.match(text, /Stock Sell[\s\S]{0,100}`companyQuery`/i);
-      assert.match(text, /direct token `amountAtomic`/);
-      assert.match(text, /Sell (?:does not accept|never accepts) `shareQuantity`/);
-      if (relativePath !== "README.md") {
-        assert.match(text, /"sell \$1 of NVIDIA" uses `companyQuery: "NVIDIA"` and `valueUsd: "1"`/);
-        assert.match(text, /server-certified decimals/);
-      }
+      const text = await readFile(resolve(root, relativePath), "utf8");
+      assert.doesNotMatch(
+        text,
+        /valueUsd|companyQuery|shareQuantity|assetId|portfolio|tokenized-stock|operationId|work statement|\bTab\b/,
+        relativePath,
+      );
     }
   }
   const local = await readFile(resolve(repoRoot, "packages/mcp/skills/opendexter/SKILL.md"), "utf8");

@@ -50,7 +50,7 @@ settled. A provider HTTP `2xx` response alone does not prove settlement.
   redispatching it.
 - `x402_access` handles wallet-proof/Sign-In-With-X requests and must not be used
   to bypass a paid requirement.
-- `dexter_account` reports the currently bound Dexter Account; it does not prove an
+- `dexter_account` reports this agent's live permission; it does not prove an
   external provider's settlement.
 
 ## Settlement states

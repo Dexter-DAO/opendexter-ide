@@ -6,15 +6,15 @@ Keep three states separate:
    tools.
 2. **MCP session binding**: whether the authenticated MCP session is durably
    linked to the user's Dexter Account through an agent connection.
-3. **Connection approval and readiness**: whether the owner has approved this
-   agent connection with their passkey and its permission covers the requested
-   operation. A permission names one payee and sets per-payment, period and
-   total limits and an expiry. A payment over a limit asks the owner to
-   approve it.
+3. **Connection approval and permission**: whether the owner has approved
+   this agent connection with their passkey and its live permission covers the
+   payment. `dexter_account` reads that permission: whether it is active, the
+   per-payment limit, what is left for the period and in total, the one payee
+   it allows, the asset, and the expiry.
 
 Success in one state does not prove either of the others. In particular, OAuth
-success does not mean the connection is approved or bound, or that the Account
-is funded, active, or ready.
+success does not mean the connection is approved, bound, or active, or that its
+permission covers a payment.
 
 ## OAuth identity
 
@@ -65,8 +65,10 @@ an established connection, retry the same blocked tool once. If either still
 challenges, stop and report connector OAuth as the failed layer. Do not switch
 to enrollment or create a second connector.
 
-For a valid OAuth session whose agent connection is not approved or not ready,
-use `dexter_account` and the returned approval URL. The owner approves with
-their passkey on Dexter's site; the model never handles passkey material. The
-owner manages and revokes agent connections on the Account's agents page at
-`https://dexter.cash/account/agents`.
+For a valid OAuth session, use `dexter_account` to read the permission. When
+`x402_check` or `x402_fetch` returns `authorization_required`, pass on its plain
+message and the returned `consentUrl` on dexter.cash; the owner approves there
+and the model never handles passkey material. `permission_payee_mismatch`
+means the permission does not cover that seller; its message names the one
+seller the agent can pay. The owner manages and revokes agent connections on
+the Account's agents page at `https://dexter.cash/account/agents`.

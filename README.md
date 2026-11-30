@@ -86,13 +86,13 @@ CLI, recovery, and seller workflows.
 
 ### Hosted connector
 
-The hosted connector registers fifteen authenticated tools, including
-`dexter_report_work` for the connected agent's work updates. Fourteen tools are
-model-callable; `indexter_discover` is reserved for the widget. Verify new tools
-in the current conversation's callable roster after a client refresh or new
-session. The local CLI `1.25.5` exposes eight tools, including work reporting.
-See the [hosted work-report guide](plugins/opendexter/skills/opendexter/SKILL.md#report-current-work)
-for an example and replay recovery.
+The hosted connector registers eight authenticated tools. Seven are
+model-callable: `indexter_search`, `x402_mcp_tools`, `x402_check`, `x402_fetch`,
+`x402_status`, `x402_access`, and `dexter_account`, which reads the agent's live
+permission. `indexter_discover` is reserved for the widget. A payment that
+needs the owner's approval returns `authorization_required` with a `consentUrl`
+on dexter.cash; a seller the permission does not cover returns
+`permission_payee_mismatch`.
 
 Clients with remote MCP and OAuth use this URL:
 

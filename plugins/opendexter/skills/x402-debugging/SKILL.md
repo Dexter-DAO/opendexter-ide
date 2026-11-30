@@ -17,7 +17,9 @@ Identify the failed layer before retrying:
 4. **Quote or intent custody**: an authorized `x402_check` cannot obtain
    requirements, or a purchasable `quoteOnly=false` result has no executable
    `intentId`. A `quoteOnly=true` result is non-purchasable by design.
-5. **Hosted authority**: the same intent needs consent before execution.
+5. **Hosted authority**: `authorization_required` means the same intent needs
+   the owner's approval; `permission_payee_mismatch` means the permission does
+   not cover that seller.
 6. **Payment build**: requirements exist, but payment proof was not constructed.
 7. **Dispatch or validation**: proof was sent and rejected.
 8. **Settlement**: dispatch occurred, but definitive finality is absent.
@@ -34,20 +36,18 @@ not prove one another.
   `https://open.dexter.cash/mcp`, complete OAuth, and reload the tool list once.
 - If an established connection later returns `authentication_required`, let
   the host resume OAuth and retry the same tool once.
-- For a connection that is not approved or not ready, call `dexter_account`
-  and give the owner only a returned approval URL on
-  `https://dexter.cash/account/agents/`. Do not invent or surface a
-  personalized connector or legacy pairing URL.
-- For insufficient funds, use the returned `receiveAddress`. Never offer any
-  other address as a deposit fallback.
+- To see whether the permission is active and what it allows, call
+  `dexter_account`. Do not invent or surface a personalized connector or
+  legacy pairing URL.
 - For quote-above-limit, stop and request a new explicit ceiling from the user.
-- A payment over the connection's limits waits for the owner's approval. Pass
-  on the returned approval URL; do not route around the limit.
+- For `authorization_required`, pass on the plain message and the returned
+  `consentUrl` on dexter.cash so the owner can approve, then resume the same
+  intent. Do not route around the permission.
+- For `permission_payee_mismatch`, tell the user which seller the permission
+  allows, as named in the message, and do not retry.
 - For `quoteOnly=true`, report that the checked quote has no executable intent
   and do not call `x402_fetch`. For `quoteOnly=false` without an `intentId`,
   stop and preserve the same request; do not invent an intent ID.
-- For hosted consent, preserve the same `intentId`, complete the returned
-  Dexter consent surface, and resume only that intent.
 - For malformed requirements or build failure, preserve `intentId`, stage, and
   the safe error code for diagnosis.
 - For any preparing, ambiguous, or post-dispatch result, call `x402_status`
