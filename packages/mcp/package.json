@@ -1,6 +1,6 @@
 {
   "name": "@dexterai/opendexter",
-  "version": "1.25.3",
+  "version": "1.25.4",
   "description": "Local proxy for OpenDexter's hosted governed x402 runtime: eight tools for OAuth-bound intents, status recovery, wallet authority, portfolio reads, and current work reports.",
   "type": "module",
   "main": "dist/index.js",
@@ -40,7 +40,7 @@
   "dependencies": {
     "@clack/prompts": "1.7.0",
     "@dexterai/dextercard": "0.5.0",
-    "@dexterai/mcp-instructions": "2.4.2-rc.1",
+    "@dexterai/mcp-instructions": "2.4.2",
     "@dexterai/vault": "0.44.1",
     "@dexterai/x402": "6.0.6",
     "@dexterai/x402-core": "1.5.2",

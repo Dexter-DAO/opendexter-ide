@@ -772,8 +772,8 @@ describe("exact package provenance", () => {
     const locked = rootLock.packages?.["packages/mcp"];
 
     const exactTrain = {
-      version: "1.25.3",
-      instructions: "2.4.2-rc.1",
+      version: "1.25.4",
+      instructions: "2.4.2",
       core: "1.5.2",
       tools: "0.9.3",
     };

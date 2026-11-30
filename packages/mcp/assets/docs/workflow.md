@@ -1,7 +1,7 @@
 # OpenDexter governed x402 workflow
 
 The local `@dexterai/opendexter` MCP is a proxy to OpenDexter's hosted governed
-runtime. `@dexterai/opendexter@1.25.3` exposes eight tools whether connected or
+runtime. `@dexterai/opendexter@1.25.4` exposes eight tools whether connected or
 disconnected. The proxy never derives or enables a local
 private key for payment or identity proof. Search and check can use the anonymous hosted
 surface. Access is a separate anonymous fresh one-call legacy wallet-proof

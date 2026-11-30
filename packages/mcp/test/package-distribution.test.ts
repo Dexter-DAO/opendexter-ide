@@ -125,7 +125,7 @@ describe("local package distribution", () => {
       "utf8",
     );
 
-    expect(manifest.version).toBe("2.4.2-rc.1");
+    expect(manifest.version).toBe("2.4.2");
     expect(manifest.type).toBe("module");
     expect(manifest.main).toBe("dist/index.cjs");
     expect(manifest.module).toBe("dist/index.js");
@@ -220,7 +220,7 @@ describe("local package distribution", () => {
     expect(manifest.version).toBe(pkg.version);
     expect(manifest.logo).toBe("assets/dexter-wordmark.svg");
     expect(existsSync(join(packageRoot, manifest.logo))).toBe(true);
-    expect(pkg.dependencies["@dexterai/mcp-instructions"]).toBe("2.4.2-rc.1");
+    expect(pkg.dependencies["@dexterai/mcp-instructions"]).toBe("2.4.2");
     expect(pkg.dependencies["@dexterai/x402-mcp-tools"]).toBe("0.9.3");
     expect(pkg.dependencies["@dexterai/vault"]).toBe("0.44.1");
     expect(pkg.dependencies["@dexterai/x402"]).toBe("6.0.6");
