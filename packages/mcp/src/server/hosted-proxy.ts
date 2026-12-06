@@ -17,6 +17,7 @@ import {
   structuredToolResult,
   type HostedRuntimeToolName,
 } from "../connect/wallet.js";
+import { loadSession } from "../connect/store.js";
 
 export const HOSTED_PROXY_TOOL_ROSTER = [
   "x402_search",
@@ -236,6 +237,10 @@ export function registerHostedProxyTools(
     },
     async () => {
       const result = await call("x402_wallet", {});
+      // A Dexter Account connection: the hosted server already read the permission live for this session and put
+      // it in runtimeAuthority (runtimeSource "account"). Pass it through; the Vault's authority endpoint and the
+      // Vault evidence projection never describe an Account connection.
+      if (loadSession(opts.dataDir)?.rail === "account") return result;
       const wallet = structuredToolResult(result);
       const endpointStatus = opts.readAuthorityStatus
         ? await opts.readAuthorityStatus()

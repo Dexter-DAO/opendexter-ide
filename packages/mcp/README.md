@@ -55,11 +55,14 @@ npx @dexterai/opendexter@1.25.5 connect
 npx @dexterai/opendexter@1.25.5 connect status
 ```
 
-The device flow stores an OAuth bearer locally. Account-bound tools send that
-bearer only to `https://open.dexter.cash/mcp`. The connector requests exact
-OAuth scope `vault`; Dexter's signed top-level dexter_surface token claim is
-separate authority evidence, not a requested scope. Connection alone is not proof of spend authority:
-`connect status` reads `GET /api/connector/oauth/authority`, and authority stays
+The device flow connects your Dexter Account: you open `https://dexter.cash/account/connect`,
+sign in, review the limits and approve with your passkey. It stores an OAuth bearer locally.
+Account-bound tools send that bearer only to `https://open.dexter.cash/mcp`. The connector
+requests exact OAuth scope `account.payments`; Dexter's signed top-level dexter_surface token
+claim (the connection) is separate authority evidence, not a requested scope. Connection alone
+is not proof of spend authority: on a Dexter Account connection `connect status` reads the
+permission live through the hosted runtime. A session saved by an older CLI (scope `vault`)
+reads `GET /api/connector/oauth/authority`, and authority stays
 unavailable unless the exact live grant, principal, limits, remaining capacity,
 expiry, scopes, active role, and revocation evidence is complete.
 

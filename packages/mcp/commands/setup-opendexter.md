@@ -35,7 +35,7 @@ npx @dexterai/opendexter@1.25.5 connect status
 
 The connection stores an OAuth bearer. It does not by itself prove an active
 grant. The bearer targets `https://open.dexter.cash/mcp` with exact requested
-scope `vault`. Dexter's signed top-level dexter_surface token claim is
+scope `account.payments` (a Dexter Account connection). Dexter's signed top-level dexter_surface token claim is
 separate authority evidence, not a requested OAuth scope. Status must report the exact live grant, principal,
 limits, remaining capacity, expiry, scopes, active role, and revocation evidence
 before payment authority is treated as active.

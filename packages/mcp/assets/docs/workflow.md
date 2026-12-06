@@ -8,7 +8,7 @@ surface. Access is a separate anonymous fresh one-call legacy wallet-proof
 operation, not OAuth/governed authority, and has no cross-call continuity.
 Every account-bound operation requires the OAuth bearer created by
 `opendexter connect`. Its audience is `https://open.dexter.cash/mcp` and its
-exact requested scope is `vault`. Dexter's signed top-level dexter_surface
+exact requested scope is `account.payments`. Dexter's signed top-level dexter_surface
 token claim is separate authority evidence, not a requested OAuth scope. No
 local executor or fallback exists.
 

@@ -21,9 +21,21 @@ afterEach(() => {
 const VAULT_ADDRESS = "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin";
 // sub = base64url of a 16-byte passkey handle (the identity root the token carries).
 const SUB = Buffer.from("passkey-handle16").toString("base64url");
+// The Account token the code door returns: sub is the Account principal, dexter_surface the connection.
+const PRINCIPAL = "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU";
+const CONNECTION = `aac_${"c".repeat(48)}`;
 
 function b64url(obj: unknown): string {
   return Buffer.from(JSON.stringify(obj)).toString("base64url");
+}
+
+/** The account.payments token dexter-api mints for a code-door connection (src/accountAgent/token.ts). */
+function makeAccountJwt(): string {
+  const now = Math.floor(Date.now() / 1000);
+  const header = { alg: "ES256", kid: "dx-2026-07-a", typ: "JWT" };
+  const payload = { iss: "https://dexter.cash", sub: PRINCIPAL, aud: "https://open.dexter.cash/mcp", iat: now, exp: now + 3600,
+    scope: "account.payments", dexter_surface: CONNECTION, dexter_actor: VAULT_ADDRESS };
+  return `${b64url(header)}.${b64url(payload)}.c2ln`;
 }
 
 /** A CLI-own access token: header.payload.sig, payload carries the dexter claim. */
@@ -42,10 +54,10 @@ function makeAccessJwt(): string {
 }
 
 const DEVICE_AUTH_BODY = {
-  device_code: "dvc_deadbeef",
+  device_code: `adc_${"d".repeat(64)}`,
   user_code: "K7Q2-9F3M",
-  verification_uri: "https://dexter.cash/wallet/connect",
-  verification_uri_complete: "https://dexter.cash/wallet/connect?code=K7Q2-9F3M",
+  verification_uri: "https://dexter.cash/account/connect",
+  verification_uri_complete: "https://dexter.cash/account/connect?code=K7Q2-9F3M",
   expires_in: 600,
   interval: 5,
 };
@@ -82,10 +94,10 @@ const slowDown = () => jsonResponse(400, { error: "slow_down" });
 const success = () =>
   jsonResponse(200, {
     token_type: "bearer",
-    access_token: makeAccessJwt(),
+    access_token: makeAccountJwt(),
     expires_in: 3600,
-    refresh_token: "dlt_abc123",
-    scope: "vault",
+    refresh_token: `aor_${"e".repeat(64)}`,
+    scope: "account.payments",
   });
 
 describe("connect/connect — cliConnect device flow", () => {
@@ -109,10 +121,11 @@ describe("connect/connect — cliConnect device flow", () => {
     const session = loadSession(dir) as VaultSession;
     expect(session).not.toBeNull();
     expect(session.version).toBe(1);
-    expect(session.vaultAddress).toBe(VAULT_ADDRESS);
-    expect(session.vaultPda).toBe(SUB);
+    expect(session.rail).toBe("account");
+    expect(session.vaultAddress).toBe(PRINCIPAL);
+    expect(session.vaultPda).toBe(CONNECTION);
     expect(session.accessToken).toContain(".");
-    expect(session.refreshToken).toBe("dlt_abc123");
+    expect(session.refreshToken).toBe(`aor_${"e".repeat(64)}`);
     expect(session.deviceLabel).toBe("opendexter-cli");
     expect(session.expiresAt).toBeGreaterThan(Date.now());
 
@@ -121,15 +134,34 @@ describe("connect/connect — cliConnect device flow", () => {
     expect(out).toContain(DEVICE_AUTH_BODY.verification_uri_complete);
     expect(out).toContain("[qr]");
     expect(out).toContain(DEVICE_AUTH_BODY.user_code);
-    expect(out).toContain(VAULT_ADDRESS);
-    expect(out).toContain("Connected your Dexter Wallet to the hosted governed x402 runtime");
-    expect(out).toContain("No bounded payment authority is claimed");
+    expect(out).toContain(PRINCIPAL);
+    expect(out).toContain("dexter.cash/account/connect");
+    expect(out).not.toContain("wallet/connect");
+    expect(out).toContain("Connected your Dexter Account to the hosted governed x402 runtime");
+    expect(out).toContain("No payment authority is claimed");
     expect(out).toContain("not payment executors");
     expect(out).not.toContain("OPENDEXTER_LOCAL_SIGNER_FALLBACK");
     const deviceRequest = JSON.parse(
       ((fetchImpl.mock.calls[0] as unknown as [unknown, RequestInit])[1]).body as string,
     );
-    expect(deviceRequest.scope).toBe("vault");
+    expect(deviceRequest).toEqual({ client_id: "opendexter-cli", scope: "account.payments" });
+    const poll = JSON.parse(((fetchImpl.mock.calls[1] as unknown as [unknown, RequestInit])[1]).body as string);
+    expect(poll).toEqual({ grant_type: "urn:ietf:params:oauth:grant-type:device_code", device_code: DEVICE_AUTH_BODY.device_code,
+      client_id: "opendexter-cli" });
+  });
+
+  it("stops on access_denied (the owner declined) without persisting a session", async () => {
+    const log: string[] = [];
+    await cliConnect({
+      dataDir: dir,
+      log: (l) => log.push(l),
+      fetchImpl: makeFetch([pending, () => jsonResponse(400, { error: "access_denied" })]) as unknown as typeof fetch,
+      openBrowser: () => false,
+      renderQrImpl: () => "[qr]",
+      sleep: () => Promise.resolve(),
+    });
+    expect(loadSession(dir)).toBeNull();
+    expect(log.join("\n")).toContain("declined on your Dexter Account");
   });
 
   it("offers to open the browser unless noBrowser is set", async () => {
@@ -174,7 +206,7 @@ describe("connect/connect — cliConnect device flow", () => {
     });
     // First (and only) sleep after slow_down must exceed the 5s base interval.
     expect(sleeps[0]).toBeGreaterThan(5000);
-    expect(loadSession(dir)?.vaultAddress).toBe(VAULT_ADDRESS);
+    expect(loadSession(dir)?.vaultAddress).toBe(PRINCIPAL);
   });
 
   it("stops cleanly on expired_token without persisting a session", async () => {
@@ -273,5 +305,40 @@ describe("connect/connect — status + disconnect", () => {
     await cliConnectDisconnect({ dataDir: dir, log: (l) => log.push(l) });
     expect(loadSession(dir)).toBeNull();
     expect(log.join("\n")).toContain("Disconnected.");
+  });
+});
+
+describe("connect/connect — an Account connection's status", () => {
+  it("reads the live permission from the hosted runtime's runtimeAuthority, never from the token", async () => {
+    saveSession({ version: 1, accessToken: makeAccountJwt(), refreshToken: `aor_${"e".repeat(64)}`, vaultAddress: PRINCIPAL,
+      vaultPda: CONNECTION, expiresAt: Date.now() + 3600_000, deviceLabel: "opendexter-cli", rail: "account" }, dir);
+    const log: string[] = [];
+    const readAuthorityStatus = vi.fn();
+    await cliConnectStatus({
+      dataDir: dir,
+      log: (l) => log.push(l),
+      readAuthorityStatus,
+      readAccountWallet: async () => ({ content: [], structuredContent: { ok: true, mode: "account", runtimeAuthority: {
+        namespace: "opendexter-runtime-authority/v1", runtimeSource: "account", status: "active", active: true,
+        perPaymentAtomic: "5000000", totalRemainingAtomic: "42000000", asset: "USDC", expiresAt: "2027-01-01T00:00:00.000Z",
+        reasons: [] } } }),
+    });
+    const out = log.join("\n");
+    expect(readAuthorityStatus).not.toHaveBeenCalled();
+    expect(out).toContain("Dexter Account connection");
+    expect(out).toContain(`Account: ${PRINCIPAL}`);
+    expect(out).toContain(`Connection: ${CONNECTION}`);
+    expect(out).toContain("Authority status: active");
+    expect(out).toContain("Per payment (atomic): 5000000");
+    expect(out).toContain("Budget remaining (atomic): 42000000");
+    expect(out).toContain("Manage: dexter.cash/account");
+  });
+
+  it("says unavailable when the hosted read fails", async () => {
+    saveSession({ version: 1, accessToken: makeAccountJwt(), refreshToken: `aor_${"e".repeat(64)}`, vaultAddress: PRINCIPAL,
+      vaultPda: CONNECTION, expiresAt: Date.now() + 3600_000, deviceLabel: "opendexter-cli", rail: "account" }, dir);
+    const log: string[] = [];
+    await cliConnectStatus({ dataDir: dir, log: (l) => log.push(l), readAccountWallet: async () => { throw new Error("down"); } });
+    expect(log.join("\n")).toContain("Authority status: unavailable");
   });
 });

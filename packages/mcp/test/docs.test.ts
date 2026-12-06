@@ -238,7 +238,7 @@ describe("docs resources", () => {
   it("freezes the connected bearer audience and exact requested scopes", () => {
     for (const text of [packageReadme, skill, workflow, setupCommand]) {
       expect(text).toContain("https://open.dexter.cash/mcp");
-      expect(text).toMatch(/(?:exact requested|requests exact|requested)\s+(?:OAuth\s+)?scope(?:\s+is)?\s+`vault`/i);
+      expect(text).toMatch(/(?:exact requested|requests exact|requested)\s+(?:OAuth\s+)?scope(?:\s+is)?\s+`account\.payments`/i);
       expect(text).toContain("dexter_surface");
       expect(text).toMatch(/not a requested (?:OAuth )?scope/i);
       expect(text).not.toContain("vault dexter_surface");

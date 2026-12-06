@@ -36,6 +36,12 @@ export interface VaultSession {
   vaultPda: string;
   expiresAt: number;
   deviceLabel: string;
+  /**
+   * Which sign-in the token pair is: "account" for a Dexter Account connection (scope account.payments, from
+   * `opendexter connect`), absent for a session saved by an older CLI (the Vault's). On an Account session,
+   * vaultAddress holds the Account principal and vaultPda the connection id, for display only.
+   */
+  rail?: "account";
 }
 
 function fileFor(dir?: string): string {

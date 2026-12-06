@@ -1,42 +1,48 @@
 /**
- * `opendexter connect` — bind this CLI to the user's real Dexter vault.
+ * `opendexter connect` — connect this CLI to the user's Dexter Account.
  *
- * The user-facing centerpiece. Runs the RFC 8628 OAuth Device Authorization
- * Grant against dexter-api's connector rail: POST /device_authorization to get a
- * device_code + human user_code, present THREE browser-optional approval paths
+ * Runs the RFC 8628 OAuth Device Authorization Grant against dexter-api's
+ * connector rail with scope=account.payments: POST /device_authorization to get
+ * a device_code + human user_code, present THREE browser-optional approval paths
  * (link, terminal QR, hand-typed code), then poll /token with
- * grant_type=device_code until the user approves with their passkey on any
- * device. On success we persist the returned vault token pair via the atomic
- * session store so the local MCP and CLI can use the same hosted governed x402
- * runtime without re-authenticating. wallet.json and environment signers are
- * never payment executors. Existing wallet.json users retain only an explicit
- * read-only public-address and balance recovery view.
+ * grant_type=device_code. The person opens dexter.cash/account/connect, signs in
+ * with their Dexter Account, reviews the limits and approves with their passkey.
+ * The poll then receives the Account connection's account.payments token pair
+ * (the same tokens ChatGPT and Claude get through the browser door), persisted
+ * through the atomic session store so the local MCP and CLI use the hosted
+ * governed runtime without re-authenticating; the hosted server binds each MCP
+ * session to the connection. wallet.json and environment signers are never
+ * payment executors.
  *
- * The CLI never handles a password, private key, or passkey ceremony — OAuth is
- * only the transport; approval happens in the browser at
- * dexter.cash/wallet/connect. The device_code held here is a one-time
- * capability; the access_token it yields is a bearer credential, so this file
- * follows the same custody discipline as the store it writes to.
+ * The CLI never handles a password, private key, or passkey ceremony. The
+ * device_code held here is a one-time capability; the access_token it yields is
+ * a bearer credential, so this file follows the same custody discipline as the
+ * store it writes to.
  */
 
 import { getApiBase } from "../config.js";
 import { tryOpenInBrowser, renderQr } from "../util/browser.js";
 import { saveSession, loadSession, clearSession, type VaultSession } from "./store.js";
 import {
+  callHostedRuntimeTool,
   readGovernedAuthorityStatus,
+  structuredToolResult,
   type RuntimeAuthorityStatus,
 } from "./wallet.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 
 /** RFC 8628 §3.4 grant_type for the device_code poll. */
 const DEVICE_GRANT_TYPE = "urn:ietf:params:oauth:grant-type:device_code";
 /** The client_id the connector rail knows this CLI by. */
 const CLIENT_ID = "opendexter-cli";
 const DEVICE_LABEL = "opendexter-cli";
-/** Exact OAuth scope. The API returns `dexter_surface` as a separate signed
- * token claim; it is authority evidence, not a client-requested scope. */
-const CONNECT_SCOPE = "vault";
+/** Exact OAuth scope: a Dexter Account connection. The token's `dexter_surface`
+ * claim names the connection; it is evidence, not a client-requested scope. */
+const CONNECT_SCOPE = "account.payments";
 /** Where the human approves — printed alongside the typed user_code. */
-const VERIFICATION_PAGE = "dexter.cash/wallet/connect";
+const VERIFICATION_PAGE = "dexter.cash/account/connect";
+/** Where the person stops or removes the connection. */
+const MANAGE_PAGE = "dexter.cash/account";
 /** Slow-down back-off step (RFC 8628 §3.5: bump the interval, keep polling). */
 const SLOW_DOWN_STEP_SECONDS = 5;
 
@@ -92,19 +98,14 @@ function decodeJwtPayload(jwt: string): Record<string, unknown> | null {
   }
 }
 
-/** Pull the vault address (dexter.vault) and identity root (sub) off the token. */
-function readVaultIdentity(accessToken: string): { vaultAddress: string; vaultPda: string } {
+/** The Account connection a token names, for display: `sub` is the Account
+ * principal, `dexter_surface` the connection id. */
+function readAccountIdentity(accessToken: string): { principal: string; connectionId: string } {
   const payload = decodeJwtPayload(accessToken);
-  const dexter =
-    payload && typeof payload.dexter === "object" && payload.dexter
-      ? (payload.dexter as Record<string, unknown>)
-      : null;
-  const vaultAddress = dexter && typeof dexter.vault === "string" ? dexter.vault : "";
-  // The vault token carries no on-chain PDA; `sub` is the passkey handle (the
-  // identity root), which is the session's stable per-vault key. Persisted in
-  // the store's vaultPda slot per the token's claim shape.
-  const vaultPda = payload && typeof payload.sub === "string" ? payload.sub : "";
-  return { vaultAddress, vaultPda };
+  return {
+    principal: payload && typeof payload.sub === "string" ? payload.sub : "",
+    connectionId: payload && typeof payload.dexter_surface === "string" ? payload.dexter_surface : "",
+  };
 }
 
 interface TokenResponse {
@@ -150,8 +151,8 @@ export async function cliConnect(opts: ConnectOpts = {}): Promise<void> {
 
   // ── 2. Present all three approval paths (browser-optional is a constraint) ──
   log("");
-  log(`── Connect your Dexter wallet ${RULE.slice(0, 30)}`);
-  log("Approve with your passkey — any one of these, on any device:");
+  log(`── Connect your Dexter Account ${RULE.slice(0, 29)}`);
+  log("Sign in to your Dexter Account, check the limits, and approve with your passkey — any one of these, on any device:");
   log("");
   log("  1. Open this link:");
   log(`     ${auth.verification_uri_complete}`);
@@ -226,6 +227,10 @@ export async function cliConnect(opts: ConnectOpts = {}): Promise<void> {
         log("");
         log("This request expired before it was approved. Run `opendexter connect` again.");
         return;
+      case "access_denied":
+        log("");
+        log("The connection was declined on your Dexter Account. Nothing was connected.");
+        return;
       case "invalid_grant":
         log("");
         log("This connect request is no longer valid. Run `opendexter connect` again.");
@@ -253,29 +258,30 @@ async function finishConnect(
   ctx: { log: (line: string) => void; now: () => number; dataDir?: string },
 ): Promise<void> {
   const accessToken = token.access_token as string;
-  const { vaultAddress, vaultPda } = readVaultIdentity(accessToken);
+  const { principal, connectionId } = readAccountIdentity(accessToken);
   const expiresInSeconds = token.expires_in && token.expires_in > 0 ? token.expires_in : 3600;
 
   const session: VaultSession = {
     version: 1,
     accessToken,
     refreshToken: token.refresh_token ?? "",
-    vaultAddress,
-    vaultPda,
+    vaultAddress: principal,
+    vaultPda: connectionId,
     // Epoch milliseconds (matches the store's Date.now()-based convention).
     expiresAt: ctx.now() + expiresInSeconds * 1000,
     deviceLabel: DEVICE_LABEL,
+    rail: "account",
   };
   saveSession(session, ctx.dataDir);
 
   ctx.log("");
-  ctx.log("Connected your Dexter Wallet to the hosted governed x402 runtime");
-  if (vaultAddress) ctx.log(`  ${vaultAddress}`);
+  ctx.log("Connected your Dexter Account to the hosted governed x402 runtime");
+  if (principal) ctx.log(`  ${principal}`);
   ctx.log("");
-  ctx.log("Run `opendexter connect status` to verify the active grant, limits, remaining capacity, expiry, scopes, and revocation state.");
-  ctx.log("No bounded payment authority is claimed until that live status read proves it.");
+  ctx.log("Run `opendexter connect status` to read the connection's live limits, remaining budget and expiry.");
+  ctx.log("No payment authority is claimed until that live status read proves it.");
   ctx.log("Local wallet.json/environment signers are not payment executors on this runtime.");
-  ctx.log("Revoke anytime at dexter.cash/wallet.");
+  ctx.log(`Stop or remove it anytime at ${MANAGE_PAGE}.`);
 }
 
 export interface ConnectStatusOpts {
@@ -286,6 +292,8 @@ export interface ConnectStatusOpts {
   now?: () => number;
   /** Test seam for exact status evidence. */
   readAuthorityStatus?: () => Promise<RuntimeAuthorityStatus>;
+  /** Test seam for an Account session's hosted x402_wallet result. */
+  readAccountWallet?: () => Promise<CallToolResult>;
 }
 
 export async function cliConnectStatus(opts: ConnectStatusOpts = {}): Promise<void> {
@@ -293,6 +301,10 @@ export async function cliConnectStatus(opts: ConnectStatusOpts = {}): Promise<vo
   const session = loadSession(opts.dataDir);
   if (!session) {
     log("Not connected.");
+    return;
+  }
+  if (session.rail === "account") {
+    await accountStatus(session, opts, log);
     return;
   }
   const authority = opts.readAuthorityStatus
@@ -325,6 +337,38 @@ export async function cliConnectStatus(opts: ConnectStatusOpts = {}): Promise<vo
         : "not revoked"}`,
   );
   if (authority.reason) log(`Reason: ${authority.reason}`);
+  log("Local signer fallback: unavailable; automatic fallback: never.");
+}
+
+/**
+ * An Account connection's status, read live through the hosted runtime: the hosted server binds the session to the
+ * connection (session-bind) and its x402_wallet answers the permission as the chain has it (runtimeAuthority,
+ * runtimeSource "account"). Nothing is inferred from the token.
+ */
+async function accountStatus(session: VaultSession, opts: ConnectStatusOpts, log: (line: string) => void): Promise<void> {
+  log("Dexter Account connection");
+  if (session.vaultAddress) log(`  Account: ${session.vaultAddress}`);
+  if (session.vaultPda) log(`  Connection: ${session.vaultPda}`);
+  let authority: Record<string, unknown> | null = null;
+  try {
+    const result = opts.readAccountWallet
+      ? await opts.readAccountWallet()
+      : await callHostedRuntimeTool({ toolName: "x402_wallet", dev: opts.dev, dataDir: opts.dataDir,
+          fetchImpl: opts.fetchImpl, now: opts.now });
+    const structured = structuredToolResult(result) as Record<string, unknown>;
+    const candidate = structured.runtimeAuthority;
+    authority = candidate && typeof candidate === "object" && !Array.isArray(candidate) ? candidate as Record<string, unknown> : null;
+  } catch {
+    authority = null;
+  }
+  const field = (key: string) => (authority && typeof authority[key] === "string" ? authority[key] as string : "unavailable");
+  log(`Authority status: ${authority && typeof authority.status === "string" ? authority.status : "unavailable"}`);
+  log(`Per payment (atomic): ${field("perPaymentAtomic")}`);
+  log(`Budget remaining (atomic): ${field("totalRemainingAtomic")}`);
+  log(`Asset: ${field("asset")}`);
+  log(`Expiry: ${field("expiresAt")}`);
+  if (authority && Array.isArray(authority.reasons) && authority.reasons.length) log(`Reasons: ${authority.reasons.join(", ")}`);
+  log(`Manage: ${MANAGE_PAGE}`);
   log("Local signer fallback: unavailable; automatic fallback: never.");
 }
 

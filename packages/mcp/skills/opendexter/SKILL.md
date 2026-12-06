@@ -15,7 +15,7 @@ Search and check can use the anonymous hosted surface. `x402_access` is a
 separate anonymous fresh one-call legacy wallet-proof operation; it is not
 OAuth/governed authority and has no cross-call continuity. Every account-bound
 tool requires the OAuth bearer created by `opendexter connect`, with audience
-`https://open.dexter.cash/mcp` and exact requested scope `vault`. Dexter's
+`https://open.dexter.cash/mcp` and exact requested scope `account.payments`. Dexter's
 signed top-level dexter_surface token claim is separate authority evidence,
 not a requested OAuth scope. There is no automatic or opt-in local fallback.
 

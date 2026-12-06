@@ -866,6 +866,15 @@ export async function showConnectedWallet(opts: ConnectedWalletOpts): Promise<vo
     }
   }
 
+  if (session.rail === "account") {
+    // A Dexter Account connection: the hosted x402_wallet answers the permission as the chain has it.
+    log("");
+    log("Dexter Account connection (hosted governed runtime)");
+    if (session.vaultAddress) log(`  Account: ${session.vaultAddress}`);
+    log(JSON.stringify({ runtimeAuthority: result.runtimeAuthority ?? null }, null, 2));
+    log("Stop or remove it at dexter.cash/account.");
+    return;
+  }
   const embeddedAuthority = projectRuntimeAuthorityStatus(result, now);
   const endpointAuthority = opts.readAuthorityStatus
     ? await opts.readAuthorityStatus()
