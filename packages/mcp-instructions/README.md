@@ -1,30 +1,25 @@
 # @dexterai/mcp-instructions
 
-Capability-aware operating instructions for OpenDexter's hosted connector and
-local npm/stdio server.
+Capability-aware operating instructions for OpenDexter, plus the roster check
+that stops an MCP server from naming a tool it does not register.
 
-This package originally rendered both MCP server instruction sets. The hosted
-product has since grown to a five-anonymous/twelve-connected roster and now
-owns its complete instructions and descriptors in `dexter-mcp`; it imports
-this package only for the roster-parity assertion. The local package still
-uses the local rendering here.
+Both OpenDexter servers now keep their own instruction text. They import this
+package for `assertInstructionRosterParity`, which refuses to serve instructions
+that name an unregistered tool:
 
 1. **Hosted remote server** at `open.dexter.cash/mcp`
-   (source: `~/websites/dexter-mcp/open-mcp-server.mjs`)
+   (source: [`open-mcp-server.mjs`](https://github.com/Dexter-DAO/dexter-mcp/blob/main/open-mcp-server.mjs) in `Dexter-DAO/dexter-mcp`)
 2. **Local npm-installable server** `@dexterai/opendexter`
-   (source: `~/websites/opendexter-ide/packages/mcp/src/server/index.ts`)
+   (source: [`packages/mcp/src/server/index.ts`](../mcp/src/server/index.ts))
 
-The local stdio server exposes six tools and uses the file or environment
-signer; only its portfolio read uses the separately linked hosted account. The
-hosted server exposes five anonymous entry tools and twelve after OAuth, bound
-to the authenticated Dexter Wallet. A parity guard refuses to serve
-instructions that name an unregistered tool.
+The hosted server requires OAuth before tool discovery and binds each session to
+the authenticated Dexter Account. The local stdio server exposes eight tools and
+sends account-bound calls to the hosted runtime. It has no local payment signer.
 
-The instructions string is written as a **prescriptive operating
-procedure**: explicit intent-to-tool routing, native hosted OAuth and
-wallet-readiness boundaries, exact prepared-purchase handling, mode-specific
-receipts, failure recipes, and post-dispatch retry safety. It is deliberately
-not a generic feature list.
+The rendered instructions are a **prescriptive operating procedure**. They cover
+intent-to-tool routing, OAuth and Account-readiness boundaries, exact
+prepared-purchase handling, mode-specific receipts, failure recipes and
+post-dispatch retry safety.
 
 ## Usage
 
@@ -41,33 +36,31 @@ const server = new McpServer(
 );
 ```
 
-The current shipped local rendering names exactly:
+The `LOCAL_CAPS` rendering names exactly:
 
 ```text
 x402_search  x402_fetch  x402_check
 x402_access  x402_wallet  dexter_portfolio
 ```
 
-`HOSTED_CAPS` remains a compatibility export for consumers of version 2.4.0;
-it is not the current hosted release contract. The hosted source-owned full
-descriptor is the authority for its five anonymous and twelve connected tools.
-Local spending policy remains an explicit `opendexter settings` CLI action
-rather than an MCP tool.
+`HOSTED_CAPS` remains a compatibility export for consumers of version 2.4.0. The
+hosted server's own descriptor is the authority for its current tools.
+`opendexter settings` edits a legacy local record and has no effect on hosted
+authority.
 
 ## Updating the instructions
 
-1. Edit `src/index.ts`.
+1. Change the rendering code in `src/index.ts`.
 2. Update the focused rendering and roster-parity tests.
-3. Bump the version in `package.json`.
+3. Bump the version in this package's `package.json`.
 4. Validate each consumer against the candidate package before any publish or
    deployment decision.
 
-## Why a whole package instead of a constant in one of the MCPs?
+## One roster check for both servers
 
-The hosted server is a single `.mjs` file deployed separately from the
-npm package repo. Without a published package, the constant would have
-to be hand-copied between repos on every change — exactly the drift the
-Apr 16 unification sprint tried to fix.
+The hosted server deploys separately from the npm packages in this repository.
+Publishing the check as a package keeps both servers on the same rule without
+copying it between repositories.
 
 ## License
 
