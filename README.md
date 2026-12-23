@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Your agent can find an API, see what it costs, and call it.</strong><br>
-OpenDexter searches paid services by the job they do, checks the current terms, and makes a bounded request through the connected Dexter Wallet.
+OpenDexter searches paid services by the job they do, checks the current terms, and makes a bounded request through the connected Dexter Account.
 </p>
 
 <p align="center">
@@ -15,6 +15,16 @@ OpenDexter searches paid services by the job they do, checks the current terms, 
   <a href="https://x402.org"><img src="https://img.shields.io/badge/protocol-x402-6f5cff" alt="x402 protocol"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-111111" alt="MIT license"></a>
 </p>
+
+Dexter is the first to split the account from the key. A
+[Dexter Account](https://dexter.cash) keeps one address, its balance and its
+open commitments while the keys, people and software that operate it are
+replaced. OpenDexter lets an AI client use that Account within limits the owner
+sets, without giving the model a key.
+
+The hosted service still runs on the earlier Vault program on Solana mainnet.
+The current Account programs run on Solana devnet, with test records in
+[dexter-article-evidence](https://github.com/Dexter-DAO/dexter-article-evidence).
 
 For Codex or Claude Code, start with the [hosted plugin](#install-the-hosted-plugins).
 Chat clients with remote MCP and OAuth can use the [hosted connector](#hosted-connector).
@@ -27,9 +37,9 @@ Hosted plugins and remote MCP clients connect to `https://open.dexter.cash/mcp`.
 The client handles OAuth sign-in.
 
 The local package runs an npm/stdio proxy to that hosted runtime. Install it
-in your client, then run `connect` to approve access to your Dexter Wallet.
+in your client, then run `connect` to approve access to your Dexter Account.
 
-Both connections use the same passkey-controlled Dexter Wallet and hosted
+Both connections use the same passkey-controlled Dexter Account and hosted
 governed executor. The server verifies grant limits, capacity, expiry, role and
 revocation. The hosted runtime executes payments under that grant.
 
@@ -47,7 +57,7 @@ conversation in your client.
 
 Ask your agent: "Find an image-generation API and show me its pricing."
 
-For Wallet tools and paid calls, [connect your Dexter Wallet](#wallets-and-authority)
+For Account tools and paid calls, [connect your Dexter Account](#account-and-authority)
 and check its spending authority.
 
 To target one client during installation:
@@ -83,11 +93,11 @@ CLI, recovery, and seller workflows.
 
 ### Hosted connector
 
-The hosted connector registers fifteen authenticated tools, including
-`dexter_report_work` for the connected agent's work updates. Fourteen tools are
-model-callable; `indexter_discover` is reserved for the widget. Verify new tools
-in the current conversation's callable roster after a client refresh or new
-session. The local CLI `1.25.5` exposes eight tools, including work reporting.
+Every hosted tool needs sign-in, including `dexter_report_work` for the
+connected agent's work updates. The server's `tools/list` result is the current
+roster. After a client refresh or new session, verify new tools in the current
+conversation's callable roster. The local CLI `1.25.5` exposes eight tools,
+including work reporting.
 See the [hosted work-report guide](plugins/opendexter/skills/opendexter/SKILL.md#report-current-work)
 for an example and replay recovery.
 
@@ -192,7 +202,7 @@ CLI source `1.25.5` exposes these eight local proxy tools.
 | `x402_fetch` | Executes one opaque intent under a separately approved atomic ceiling | Yes; it can move USDC |
 | `x402_status` | Reconciles the same intent after an uncertain or completed fetch | No |
 | `x402_access` | Starts one fresh anonymous legacy SIWX wallet-proof context, separate from Dexter OAuth and governed payment authority, with no cross-call continuity | A non-GET request can mutate seller state; it requires separate request approval |
-| `x402_wallet` | Reads the connected wallet and exact authority evidence | No |
+| `x402_wallet` | Reads the connected Dexter Account and exact authority evidence | No |
 | `dexter_portfolio` | Reads the governed portfolio bound to the same principal | No |
 | `dexter_report_work` | Saves the connected agent's current work statement | Yes; updates the statement without moving funds |
 
@@ -202,13 +212,15 @@ The [local reporting guide](./packages/mcp/skills/opendexter/SKILL.md#report-cur
 explains server-observed freshness and revision recovery. Check the current
 conversation's callable tools before reporting work.
 
-Every account-bound call uses the authenticated Dexter Wallet session. The
+Every account-bound call uses the authenticated Dexter Account session. The
 local package never swaps to a wallet file or environment key when hosted
 authority is missing, rejected, expired, or revoked. Developer SDKs may still
 accept an application-supplied signer for a separate application, but that is
 not an OpenDexter MCP payment path or fallback.
 
-## Wallets and authority
+<a id="wallets-and-authority"></a>
+
+## Account and authority
 
 Run the device flow, approve with the wallet passkey, and then inspect the live
 authority projection:
@@ -232,7 +244,7 @@ public addresses and balance reads; it never derives, returns, exports, or
 enables private-key fields as a signer. Legacy settings and environment signer
 variables do not govern the hosted runtime.
 
-See [Connect your Dexter wallet](./docs/connect-your-wallet.md) for the exact
+See [Connect your Dexter Account](./docs/connect-your-wallet.md) for the exact
 connection and authority boundary.
 
 ## Build or sell

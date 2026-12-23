@@ -1,6 +1,6 @@
 # OpenDexter for ChatGPT and Codex
 
-OpenDexter gives ChatGPT and Codex a governed Dexter Wallet through the hosted
+OpenDexter gives ChatGPT and Codex a governed Dexter Account through the hosted
 MCP at `https://open.dexter.cash/mcp`. This is one combined plugin: the current
 owner app binding, the remote MCP dependency, and the hosted workflow skills
 ship together.
@@ -8,7 +8,7 @@ ship together.
 Version `0.6.8` connects to the hosted service and retains a historical contract
 reference. Native MCP OAuth completes before tool discovery. The authenticated
 server registers fifteen tools: fourteen model-callable
-tools for Indexter discovery, native MCP discovery, x402 access and purchases, Dexter Wallet reads,
+tools for Indexter discovery, native MCP discovery, x402 access and purchases, Dexter Account reads,
 work reporting and governed asset actions, plus app-only `indexter_discover` for UI
 continuations. `indexter_search` routes one contextual request to an overview,
 provider browsing, or task results. No compatibility, card, passkey-status,
@@ -55,7 +55,7 @@ conversation.
 ## Contract
 
 - Native MCP OAuth binds the current ChatGPT or Codex session to the user's
-  Dexter Wallet. Before OAuth, initialization and tool discovery receive HTTP
+  Dexter Account. Before OAuth, initialization and tool discovery receive HTTP
   401 until the host completes its native Connect flow;
   `authentication_required` on an established connection means OAuth must be
   resumed.
@@ -122,7 +122,8 @@ node scripts/sync-hosted-plugin-skills.mjs --check
 ```
 
 The local npm/stdio package remains separate because it exposes a different
-seven-tool proxy contract. CLI `1.24.1` does not expose `dexter_report_work`.
+proxy contract, with eight tools in current releases. CLI `1.24.1` has seven and
+does not expose `dexter_report_work`.
 
 ## OAuth identities
 

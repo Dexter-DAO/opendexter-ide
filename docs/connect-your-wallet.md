@@ -1,8 +1,8 @@
-# Connect your Dexter wallet to your terminal
+# Connect your Dexter Account to your terminal
 
-Your Dexter Wallet lives behind your passkey (Face ID or your fingerprint).
+Your Dexter Account lives behind your passkey (Face ID or your fingerprint).
 Connect lets the local OpenDexter proxy use the same hosted governed wallet for
-account reads and bounded x402 execution—without copying a key or typing a
+account reads and bounded x402 execution, without copying a key or typing a
 password.
 
 The local process is only a proxy. It never changes payment over to a wallet
@@ -15,7 +15,7 @@ revocation state.
 You need two things:
 
 - **The OpenDexter tool.** One command installs it (below).
-- **A Dexter wallet.** If you don't have one yet, set it up first at [dexter.cash/wallet](https://dexter.cash/wallet) — it takes one tap.
+- **A Dexter Account.** If you don't have one yet, set it up first at [dexter.cash/wallet](https://dexter.cash/wallet).
 
 ## Connect in 4 steps
 
@@ -35,7 +35,7 @@ Node.js 22 or newer.
 opendexter connect
 ```
 
-Your terminal shows three ways to approve — you only need **one** of them:
+Your terminal shows three ways to approve. You only need **one** of them:
 
 - a **link** you can click,
 - a **QR code** you can scan with your phone,
@@ -80,11 +80,11 @@ You'll see your hosted balance, deposit address, and runtime-authority evidence.
 - **The OAuth request is narrow.** It asks for exact scope `vault`; Dexter's signed `dexter_surface` token claim is separate and is not requested as a scope.
 - **Old wallet files are preserved, not selected.** `opendexter wallet --legacy-recovery` can parse an existing file for validated public addresses and balance reads, but it never derives, returns, exports, or enables its private-key fields as a signer.
 - **You can end access at either side.** Revoke the connector at [dexter.cash/wallet](https://dexter.cash/wallet). `opendexter connect disconnect` removes this terminal's stored session but does not perform the server-side revocation.
-- **It works anywhere** — your laptop, or a headless server over SSH. If there's no browser on the machine, the short-code path always works.
-- **To fund your wallet,** send USDC on Solana to the deposit address `opendexter wallet` shows you. (Always use that address — it's the right one.)
+- **It works anywhere,** on your laptop or a headless server over SSH. If there's no browser on the machine, the short-code path always works.
+- **To fund your wallet,** send USDC on Solana to the deposit address `opendexter wallet` shows you. Always use that address.
 
 ## If something looks off
 
-- **"Your wallet isn't set up yet"** — you have OpenDexter connected, but haven't finished creating your wallet. Open the setup link it gives you, then run `opendexter connect` again.
-- **The code expired** — codes last 10 minutes. Just run `opendexter connect` again for a fresh one.
+- **"Your wallet isn't set up yet"** means you have OpenDexter connected, but haven't finished creating your wallet. Open the setup link it gives you, then run `opendexter connect` again.
+- **The code expired?** Codes last 10 minutes. Run `opendexter connect` again for a fresh one.
 - **Want to disconnect?** Run `opendexter connect disconnect` to remove this terminal's session. Revoke the connector separately from your wallet page.

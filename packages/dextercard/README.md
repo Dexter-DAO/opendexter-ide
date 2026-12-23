@@ -11,20 +11,20 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/@dexterai/dextercard"><img src="https://img.shields.io/npm/v/@dexterai/dextercard.svg" alt="npm"></a>
   <a href="https://nodejs.org"><img src="https://img.shields.io/badge/node-%3E=18-brightgreen.svg" alt="Node"></a>
-  <a href="https://dexter.cash"><img src="https://img.shields.io/badge/Marketplace-dexter.cash-blueviolet" alt="Marketplace"></a>
+  <a href="https://dexter.cash"><img src="https://img.shields.io/badge/Dexter-dexter.cash-blueviolet" alt="Dexter"></a>
 </p>
 
 <p align="center">
-  <a href="https://dexter.cash"><strong>Browse Dexter →</strong></a>
+  <a href="https://dexter.cash"><strong>Browse Dexter</strong></a>
 </p>
 
 ---
 
 ## What is Dextercard?
 
-Dextercard is the card-issuance layer for the Dexter ecosystem. It turns an authenticated user's stablecoin treasury into a real virtual Mastercard that spends anywhere Mastercard is accepted, with a per-wallet spend cap that you control. The SDK wraps the underlying regulated card carrier with a clean TypeScript surface — auth (OTP + hCaptcha), self-managed sessions with auto-refresh, encrypted credential storage, and typed methods for every step of the card lifecycle (KYC onboarding, issue, reveal, link wallet, freeze, transactions).
+Dextercard issues virtual cards against a stablecoin balance. It turns an authenticated user's stablecoins into a virtual Mastercard that spends anywhere Mastercard is accepted, with a per-wallet spend cap that you control. The SDK wraps the underlying regulated card carrier with typed methods for auth (OTP + hCaptcha), self-managed sessions with auto-refresh, encrypted credential storage, and every step of the card lifecycle (KYC onboarding, issue, reveal, link wallet, freeze, transactions).
 
-This package is consumed by [`@dexterai/x402-mcp-tools`](https://www.npmjs.com/package/@dexterai/x402-mcp-tools) (which exposes the four `card_*` MCP tools used by the [Dexter MCP server](https://www.npmjs.com/package/@dexterai/opendexter)) and by the Dexter web app's card-issuance pages.
+The [`@dexterai/opendexter`](https://www.npmjs.com/package/@dexterai/opendexter) CLI uses this package for `opendexter dextercard`, and the Dexter web app uses it for its card-issuance pages. OpenDexter's `card_*` MCP tools have been removed.
 
 ---
 
@@ -64,7 +64,7 @@ try {
   const status = await card.cardRetrieve();
 } catch (err) {
   if (err instanceof DextercardNoAccountError) {
-    // user hasn't completed onboarding yet — kick them through KYC
+    // user hasn't completed onboarding yet; send them through KYC
   } else throw err;
 }
 ```
@@ -152,39 +152,37 @@ const data = await card.call<MyResponse>("some_new_tool", { foo: 1 });
 
 ## Errors
 
-All non-2xx responses throw `DextercardApiError`. Two cases are pre-classified:
+All non-2xx responses throw `DextercardApiError` or one of its subclasses:
 
 | Class | When |
 |-------|------|
 | `DextercardNoAccountError` | User hasn't completed onboarding yet. The agent should suggest the issuance flow. |
-| `DextercardApiError` | Everything else (region restrictions, KYC failures, carrier errors, etc.). |
+| `DextercardRegionUnavailableError` | The carrier's message says cards are not yet available for a named country. `region` holds that country code. |
+| `DextercardApiError` | Everything else (KYC failures, carrier errors, etc.). |
 
-Both classes expose `tool`, `status`, and the raw `payload`.
+Every class exposes `tool`, `status`, and the raw `payload`.
 
 ---
 
 ## Region Availability
 
-Card issuance is gated by the underlying carrier and the regulated card issuer. As of `0.3.x`, the live regions are the **United Kingdom** and **LATAM**, with the **United States** and **EU** on the carrier's roadmap. US residents calling `cardOnboardingStart()` receive a `DextercardApiError` with a region-specific message:
+Card issuance is gated by the underlying carrier and the regulated card issuer. When this package was published in May 2026, the open regions were the **United Kingdom** and **LATAM**, with the **United States** and **EU** on the carrier's roadmap. When the carrier's message names a closed region, `cardOnboardingStart()` throws `DextercardRegionUnavailableError`.
 
-> MoonCard is not yet available for US residents. Check back soon — US support is on the roadmap.
-
-The SDK does not gate region client-side — every request reaches the carrier and the carrier decides. This means region availability tracks reality without an SDK release.
+The SDK leaves region checks to the carrier. Every request reaches the carrier, so availability can change without an SDK release.
 
 ---
 
 ## Status
 
-`0.3.x` — request shapes are pinned to the carrier's documented input surface. Response shapes are typed loosely for endpoints that require a provisioned card; they will tighten as additional captures land.
+`0.5.x` pins request shapes to the carrier's documented input surface. Response shapes are typed loosely for endpoints that require a provisioned card.
 
 ---
 
 ## Links
 
-- [Dexter Marketplace](https://dexter.cash)
-- [@dexterai/opendexter](https://www.npmjs.com/package/@dexterai/opendexter) — the npm CLI that consumes this SDK
-- [@dexterai/x402-mcp-tools](https://www.npmjs.com/package/@dexterai/x402-mcp-tools) — the MCP tool layer
-- [Twitter](https://twitter.com/dexteraisol)
+- [Dexter](https://dexter.cash)
+- [@dexterai/opendexter](https://www.npmjs.com/package/@dexterai/opendexter), the CLI that uses this SDK
+- [X](https://x.com/dexteraisol)
 - [Telegram](https://t.me/dexterdao)
 
 ## License

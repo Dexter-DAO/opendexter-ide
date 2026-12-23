@@ -1,11 +1,11 @@
 # OpenDexter for Claude Code
 
-OpenDexter gives Claude Code a governed Dexter Wallet through the hosted MCP at
+OpenDexter gives Claude Code a governed Dexter Account through the hosted MCP at
 `https://open.dexter.cash/mcp`.
 
 Version `2.1.8` connects to the hosted service. Native MCP OAuth completes
 before tool discovery. The authenticated server registers fifteen tools: fourteen model-callable
-tools for Indexter discovery, native MCP discovery, x402 access and purchases, Dexter Wallet reads,
+tools for Indexter discovery, native MCP discovery, x402 access and purchases, Dexter Account reads,
 work reporting and governed asset actions, plus app-only `indexter_discover` for UI
 continuations. `indexter_search` routes one complete request to an overview,
 provider browsing, or task results. No compatibility, card, passkey-status,
@@ -34,12 +34,12 @@ client.
 After refreshing the client or starting a new session, verify that
 `dexter_report_work` appears in the current turn's callable tools. An updated
 server inventory can coexist with an older callable roster in an existing
-conversation. The local npm/stdio CLI `1.24.1` exposes seven proxy tools and
-does not include reporting.
+conversation. Current releases of the local npm/stdio CLI expose eight proxy
+tools, including reporting. CLI `1.24.1` exposes seven and does not include reporting.
 
 ## Contract
 
-- Native MCP OAuth binds the Claude Code session to the user's Dexter Wallet.
+- Native MCP OAuth binds the Claude Code session to the user's Dexter Account.
   Before OAuth, initialization and tool discovery receive HTTP 401 until Claude
   completes its native MCP login; `authentication_required` on an established
   connection means OAuth must be resumed.
