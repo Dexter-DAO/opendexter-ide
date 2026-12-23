@@ -19,7 +19,7 @@ OpenDexter searches paid services by the job they do, checks the current terms, 
 Dexter is the first to split the account from the key. A
 [Dexter Account](https://dexter.cash) keeps one address, its balance and its
 open commitments while the keys, people and software that operate it are
-replaced. OpenDexter lets an AI client use that Account within limits the owner
+replaced. OpenDexter lets an AI client pay for services within limits the owner
 sets, without giving the model a key.
 
 The hosted service still runs on the earlier Vault program on Solana mainnet.
